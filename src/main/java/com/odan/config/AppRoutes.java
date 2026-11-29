@@ -10,6 +10,8 @@ import com.odan.application.users.findusers.FindUsersHandler;
 import com.odan.application.users.getuser.GetUserHandler;
 import com.odan.application.users.updateuser.UpdateUserHandler;
 import com.odan.infrastructure.exception.ErrorExceptionHandler;
+import com.odan.infrastructure.exception.NotFoundException;
+import com.odan.infrastructure.exception.NotFoundExceptionHandler;
 import com.odan.infrastructure.exception.ValidationExceptionHandler;
 import com.odan.infrastructure.logging.HttpRequestLogging;
 import com.odan.infrastructure.security.ApiKeyAuthenticator;
@@ -55,11 +57,16 @@ public final class AppRoutes
             injector.getInstance(ValidationExceptionHandler.class).handle(exception, ctx);
         });
 
+        routes.exception(NotFoundException.class, (exception, ctx) -> {
+            ctx.attribute(NotFoundExceptionHandler.DETAIL, exception.getMessage());
+            ctx.status(404);
+        });
+
         routes.exception(Exception.class, (exception, ctx) -> {
             injector.getInstance(ErrorExceptionHandler.class).handle(exception, ctx);
         });
 
-        routes.error(404, ctx -> ctx.status(404).result(""));
+        routes.error(404, ctx -> injector.getInstance(NotFoundExceptionHandler.class).handle(ctx));
     }
 
     private Handler of(Class<? extends Handler> clazz)

@@ -16,7 +16,7 @@ Handlers implement `io.javalin.http.Handler` and own the use-case logic, includi
 
 Register routes in `AppRoutes.register()` via `of(Handler.class)`. That creates a new handler per request. Do not bind handlers as singletons. `DataSource`, `Clock`, `Javalin`, and `AppConfig` are singletons.
 
-Javalin's `ValidationException` becomes 400 problem details. Any other exception becomes 500 problem details. Unknown paths and explicit 404s have an empty body.
+Javalin's `ValidationException` becomes 400 problem details. `NotFoundException` and unknown paths become 404 problem details. Any other exception becomes 500 problem details.
 
 Flyway runs `migrations` before the server listens. `schema/schema.sql` is the canonical schema and is not executed. `TransactionFactory.begin()` returns a `Transaction` whose `dsl()` shares one connection. The caller commits or rolls back in `try` / `catch`. See `docs/database-transactions.md`.
 

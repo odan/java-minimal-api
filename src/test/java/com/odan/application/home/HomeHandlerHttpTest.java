@@ -22,4 +22,17 @@ class HomeHandlerHttpTest
                 .body("health", equalTo("/health"))
                 .body("openapi", equalTo("/openapi"));
     }
+
+    @Test
+    void shouldReturnNotFoundForUnknownPath()
+    {
+        get("/missing")
+                .then()
+                .statusCode(404)
+                .body("type", equalTo("rfc9110#section-15.5.5"))
+                .body("title", equalTo("Not found"))
+                .body("status", equalTo(404))
+                .body("detail", equalTo("Not found"))
+                .body("instance", equalTo("/missing"));
+    }
 }

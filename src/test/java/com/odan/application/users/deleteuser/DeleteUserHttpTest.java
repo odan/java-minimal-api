@@ -41,14 +41,18 @@ class DeleteUserHttpTest
     }
 
     @Test
-    void shouldReturnEmptyNotFoundWhenMissing()
+    void shouldReturnNotFoundWhenMissing()
     {
         ApiClient.api()
                 .when()
                 .delete("/api/users/99")
                 .then()
                 .statusCode(404)
-                .body(equalTo(""));
+                .body("type", equalTo("rfc9110#section-15.5.5"))
+                .body("title", equalTo("Not found"))
+                .body("status", equalTo(404))
+                .body("detail", equalTo("User not found"))
+                .body("instance", equalTo("/api/users/99"));
     }
 
     @Test
@@ -59,7 +63,7 @@ class DeleteUserHttpTest
                 .delete("/api/users/abc")
                 .then()
                 .statusCode(400)
-                .body("type", equalTo("https://tools.ietf.org/html/rfc7231#section-6.5.1"))
+                .body("type", equalTo("rfc9110#section-15.5.1"))
                 .body("title", equalTo("One or more validation errors occurred."))
                 .body("status", equalTo(400))
                 .body("instance", equalTo("/api/users/abc"))

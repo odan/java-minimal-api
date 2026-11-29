@@ -1,4 +1,9 @@
 package com.odan.infrastructure.exception;
 
-public record ProblemDetails(String title, int status, String detail) {
+public record ProblemDetails(
+        String type,
+        String title,
+        int status,
+        String detail,
+        String instance) {
 }

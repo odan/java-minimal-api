@@ -99,7 +99,7 @@ class UpdateUserHttpTest
                 .put("/api/users/abc")
                 .then()
                 .statusCode(400)
-                .body("type", equalTo("https://tools.ietf.org/html/rfc7231#section-6.5.1"))
+                .body("type", equalTo("rfc9110#section-15.5.1"))
                 .body("title", equalTo("One or more validation errors occurred."))
                 .body("status", equalTo(400))
                 .body("instance", equalTo("/api/users/abc"))

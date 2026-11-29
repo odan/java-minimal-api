@@ -1,6 +1,7 @@
 package com.odan.application.users.deleteuser;
 
 import com.google.inject.Inject;
+import com.odan.infrastructure.exception.NotFoundException;
 import com.odan.infrastructure.table.UsersTable;
 import org.jooq.DSLContext;
 
@@ -18,6 +19,8 @@ public final class DeleteUserRepository
     public void deleteUser(int id)
     {
         var users = new UsersTable();
-        dsl.deleteFrom(users).where(users.id.eq(id)).execute();
+        if (dsl.deleteFrom(users).where(users.id.eq(id)).execute() == 0) {
+            throw new NotFoundException("User not found");
+        }
     }
 }

@@ -31,7 +31,7 @@ public class GetUserHandler implements Handler
                             @OpenApiResponse(status = "400", description = "Non-integer id", content = {
                                     @OpenApiContent(from = ValidationProblemDetails.class)}),
                             @OpenApiResponse(status = "401", description = "Missing or invalid API key"),
-                            @OpenApiResponse(status = "500", description = "User not found", content = {
+                            @OpenApiResponse(status = "404", description = "User not found", content = {
                                     @OpenApiContent(from = ProblemDetails.class)})
                     })
     public void handle(Context ctx)

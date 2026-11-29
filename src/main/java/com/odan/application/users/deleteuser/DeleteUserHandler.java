@@ -1,6 +1,8 @@
 package com.odan.application.users.deleteuser;
 
 import com.google.inject.Inject;
+import com.odan.infrastructure.exception.NotFoundException;
+import com.odan.infrastructure.exception.ProblemDetails;
 import com.odan.infrastructure.exception.ValidationProblemDetails;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
@@ -33,7 +35,8 @@ public class DeleteUserHandler implements Handler
                             @OpenApiResponse(status = "400", description = "Non-integer id", content = {
                                     @OpenApiContent(from = ValidationProblemDetails.class)}),
                             @OpenApiResponse(status = "401", description = "Missing or invalid API key"),
-                            @OpenApiResponse(status = "404", description = "Missing user")
+                            @OpenApiResponse(status = "404", description = "Missing user", content = {
+                                    @OpenApiContent(from = ProblemDetails.class)})
                     })
     public void handle(Context ctx)
     {
@@ -48,6 +51,8 @@ public class DeleteUserHandler implements Handler
             logger.info("User deleted. User-ID: {}", id);
 
             ctx.status(204);
+        } catch (NotFoundException exception) {
+            throw exception;
         } catch (RuntimeException exception) {
             logger.error("Failed to delete user", exception);
             throw exception;
