@@ -20,8 +20,7 @@ public final class UpdateUserValidator
         var errors = new ValidationErrors();
         if (request.username == null || request.username.isEmpty()) {
             errors.add("username", "Username is required.");
-        }
-        if (request.username != null && (request.username.length() < 3 || request.username.length() > 45)) {
+        } else if (request.username.length() < 3 || request.username.length() > 45) {
             errors.add("username", "Username must be between 3 and 45 characters.");
         }
         if (request.email != null && !Emails.isValid(request.email)) {
@@ -29,7 +28,7 @@ public final class UpdateUserValidator
         }
         errors.throwIfAny();
 
-        var username = request.username == null ? "" : request.username.strip();
+        var username = request.username.strip();
         if (!username.isBlank() && repository.existsUsername(username, id)) {
             errors.add("username", "Username already taken");
         }

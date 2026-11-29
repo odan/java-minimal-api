@@ -27,20 +27,17 @@ public final class CreateUserValidator
         var errors = new ValidationErrors();
         if (missing(request.username)) {
             errors.add("username", "Username is required.");
-        }
-        if (request.username != null && (request.username.length() < 3 || request.username.length() > 45)) {
+        } else if (request.username.length() < 3 || request.username.length() > 45) {
             errors.add("username", "Username must be between 3 and 45 characters.");
         }
         if (missing(request.email)) {
             errors.add("email", "E-Mail is required.");
-        }
-        if (request.email != null && !Emails.isValid(request.email)) {
+        } else if (!Emails.isValid(request.email)) {
             errors.add("email", "E-Mail must be a valid email address.");
         }
         if (missing(request.password)) {
             errors.add("password", "Password is required.");
-        }
-        if (request.password != null && request.password.length() < 8) {
+        } else if (request.password.length() < 8) {
             errors.add("password", "Password must be at least 8 characters long.");
         }
         if (missing(request.firstName)) {
@@ -54,7 +51,7 @@ public final class CreateUserValidator
         }
         errors.throwIfAny();
 
-        var username = request.username == null ? "" : request.username.strip();
+        var username = request.username.strip();
         if (!username.isBlank() && repository.existsUsername(username)) {
             errors.add("username", "Username already taken");
         }
