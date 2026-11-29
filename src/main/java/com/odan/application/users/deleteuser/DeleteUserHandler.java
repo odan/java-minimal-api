@@ -3,6 +3,11 @@ package com.odan.application.users.deleteuser;
 import com.google.inject.Inject;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
+import io.javalin.openapi.HttpMethod;
+import io.javalin.openapi.OpenApi;
+import io.javalin.openapi.OpenApiParam;
+import io.javalin.openapi.OpenApiResponse;
+import io.javalin.openapi.OpenApiSecurity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,6 +24,13 @@ public class DeleteUserHandler implements Handler
         this.repository = repository;
     }
 
+    @OpenApi(path = "/api/users/{id}", methods = HttpMethod.DELETE, summary = "Delete user", operationId = "deleteUser", tags = {
+            "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, pathParams = {
+                    @OpenApiParam(name = "id", type = Integer.class, description = "User id", required = true)}, responses = {
+                            @OpenApiResponse(status = "204", description = "Deleted"),
+                            @OpenApiResponse(status = "401", description = "Missing or invalid API key"),
+                            @OpenApiResponse(status = "404", description = "Missing user or non-integer id")
+                    })
     public void handle(Context ctx)
     {
         var id = userId(ctx);

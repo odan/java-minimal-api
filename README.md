@@ -101,6 +101,8 @@ curl http://localhost:8080/
 curl -H "X-API-Key: $API_KEY" http://localhost:8080/api/users
 ```
 
+Swagger UI: `http://localhost:8080/swagger`. OpenAPI JSON: `http://localhost:8080/openapi`.
+
 Copy `.env.example` and export `DB_JDBC_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `API_KEY` before starting. PostgreSQL must already be running.
 
 ## Build

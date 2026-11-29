@@ -3,7 +3,6 @@ package com.odan.application.users.findusers;
 import static io.restassured.RestAssured.get;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.nullValue;
 
 import com.odan.testing.ApiClient;
 import com.odan.testing.HttpTestExtension;
@@ -48,10 +47,10 @@ class FindUsersHttpTest
                 .body("users", hasSize(2))
                 .body("users[0].id", equalTo(1))
                 .body("users[0].username", equalTo("john"))
-                .body("users[0].email", nullValue())
+                .body("users[0].email", equalTo("john@example.com"))
                 .body("users[1].id", equalTo(2))
                 .body("users[1].username", equalTo("sally"))
-                .body("users[1].email", nullValue());
+                .body("users[1].email", equalTo("sally@example.com"));
     }
 
     @Test

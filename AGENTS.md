@@ -31,8 +31,3 @@ Flyway runs `infrastructure/migrations` before the server listens. `infrastructu
 
 ## Security
 
-- `/api/**` requires `X-API-Key`. Check it once in the `before` handler. Do not repeat it in each slice.
-- Missing or wrong key is 401, empty body, `WWW-Authenticate: ApiKey`. Compare keys in constant time.
-- HTTP access logs use Javalin's `RequestLogger` and include bodies and headers. Redact `X-API-Key`, `Authorization`, cookies, and JSON `password`.
-- Do not return `password` or other request-only fields. Create stores only `username`.
-- 500 responses must not include the exception message.

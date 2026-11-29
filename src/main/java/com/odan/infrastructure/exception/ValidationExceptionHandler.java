@@ -18,12 +18,13 @@ public final class ValidationExceptionHandler
         logger.warn("Validation failed for request {} {}", ctx.method(), ctx.path(), exception);
         var errors = new LinkedHashMap<String, List<String>>();
         exception.getErrors().forEach((field, fieldErrors) -> errors.put(field, messages(fieldErrors)));
-        ctx.status(400).json(new ValidationProblemDetails(
-                "https://tools.ietf.org/html/rfc7231#section-6.5.1",
-                "One or more validation errors occurred.",
-                400,
-                ctx.path(),
-                errors));
+        ctx.status(400).json(
+                new ValidationProblemDetails(
+                        "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+                        "One or more validation errors occurred.",
+                        400,
+                        ctx.path(),
+                        errors));
     }
 
     private static List<String> messages(List<ValidationError<Object>> fieldErrors)

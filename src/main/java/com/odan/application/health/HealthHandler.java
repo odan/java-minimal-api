@@ -2,10 +2,18 @@ package com.odan.application.health;
 
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
+import io.javalin.openapi.HttpMethod;
+import io.javalin.openapi.OpenApi;
+import io.javalin.openapi.OpenApiContent;
+import io.javalin.openapi.OpenApiResponse;
 
 public class HealthHandler implements Handler
 {
 
+    @OpenApi(path = "/health", methods = HttpMethod.GET, summary = "Health", operationId = "getHealth", tags = {
+            "Health"}, responses = {
+                    @OpenApiResponse(status = "200", content = {@OpenApiContent(from = HealthResponse.class)})
+            })
     public void handle(Context ctx)
     {
         ctx.json(new HealthResponse("UP"));

@@ -11,11 +11,11 @@ import com.odan.application.users.getuser.GetUserHandler;
 import com.odan.application.users.updateuser.UpdateUserHandler;
 import com.odan.infrastructure.exception.ErrorExceptionHandler;
 import com.odan.infrastructure.exception.ValidationExceptionHandler;
-import io.javalin.validation.ValidationException;
 import com.odan.infrastructure.logging.HttpRequestLogging;
 import com.odan.infrastructure.security.ApiKeyAuthenticator;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Handler;
+import io.javalin.validation.ValidationException;
 
 public final class AppRoutes
 {
@@ -39,8 +39,9 @@ public final class AppRoutes
             }
         });
 
-        config.requestLogger.http((ctx, executionTimeMs) -> injector.getInstance(HttpRequestLogging.class)
-                .handle(ctx, executionTimeMs));
+        config.requestLogger.http(
+                (ctx, executionTimeMs) -> injector.getInstance(HttpRequestLogging.class)
+                        .handle(ctx, executionTimeMs));
 
         routes.get("/", of(HomeHandler.class));
         routes.get("/health", of(HealthHandler.class));

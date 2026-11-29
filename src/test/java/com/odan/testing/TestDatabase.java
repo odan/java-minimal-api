@@ -23,6 +23,22 @@ public final class TestDatabase
         execute("TRUNCATE TABLE users RESTART IDENTITY CASCADE");
     }
 
+    public static String password(String username)
+    {
+        try (var connection = dataSource.getConnection();
+                var statement = connection.prepareStatement("SELECT password FROM users WHERE username = ?")) {
+            statement.setString(1, username);
+            try (var result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return null;
+                }
+                return result.getString(1);
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
     public static void insertUser(String username, String email)
     {
         try (var connection = dataSource.getConnection();

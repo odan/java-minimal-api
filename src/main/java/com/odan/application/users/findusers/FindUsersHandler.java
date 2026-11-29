@@ -4,6 +4,11 @@ import com.google.inject.Inject;
 import com.odan.application.users.findusers.FindUsersResponse.FindUsersItem;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
+import io.javalin.openapi.HttpMethod;
+import io.javalin.openapi.OpenApi;
+import io.javalin.openapi.OpenApiContent;
+import io.javalin.openapi.OpenApiResponse;
+import io.javalin.openapi.OpenApiSecurity;
 import java.util.ArrayList;
 
 public class FindUsersHandler implements Handler
@@ -17,6 +22,11 @@ public class FindUsersHandler implements Handler
         this.repository = repository;
     }
 
+    @OpenApi(path = "/api/users", methods = HttpMethod.GET, summary = "List users", operationId = "findUsers", tags = {
+            "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, responses = {
+                    @OpenApiResponse(status = "200", content = {@OpenApiContent(from = FindUsersResponse.class)}),
+                    @OpenApiResponse(status = "401", description = "Missing or invalid API key")
+            })
     public void handle(Context ctx)
     {
         var items = new ArrayList<FindUsersItem>();

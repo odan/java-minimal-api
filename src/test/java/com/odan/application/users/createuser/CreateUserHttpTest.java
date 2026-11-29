@@ -3,7 +3,12 @@ package com.odan.application.users.createuser;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.odan.infrastructure.security.PasswordHasher;
 import com.odan.testing.ApiClient;
 import com.odan.testing.HttpTestExtension;
 import com.odan.testing.TestClock;
@@ -46,6 +51,15 @@ class CreateUserHttpTest
                 .statusCode(201)
                 .header("Location", "/api/users/1")
                 .body("userId", equalTo(1));
+
+        var stored = TestDatabase.password("john");
+        assertNotNull(stored);
+        assertTrue(stored.startsWith("$2a$12$"));
+        assertNotEquals("securePassword123", stored);
+        assertFalse(stored.contains("securePassword123"));
+        var hasher = new PasswordHasher();
+        assertTrue(hasher.matches("securePassword123", stored));
+        assertFalse(hasher.matches("wrong-password", stored));
     }
 
     @Test

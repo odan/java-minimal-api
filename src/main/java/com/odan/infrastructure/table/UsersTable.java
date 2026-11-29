@@ -1,5 +1,6 @@
 package com.odan.infrastructure.table;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.jooq.Name;
 import org.jooq.Record;
@@ -18,6 +19,16 @@ public final class UsersTable extends TableImpl<Record>
 
     public final TableField<Record, String> email;
 
+    public final TableField<Record, String> password;
+
+    public final TableField<Record, String> firstName;
+
+    public final TableField<Record, String> lastName;
+
+    public final TableField<Record, LocalDate> dateOfBirth;
+
+    public final TableField<Record, String> role;
+
     public final TableField<Record, LocalDateTime> createdAt;
 
     public UsersTable()
@@ -31,6 +42,11 @@ public final class UsersTable extends TableImpl<Record>
         id = createField(DSL.name("id"), SQLDataType.INTEGER);
         username = createField(DSL.name("username"), SQLDataType.VARCHAR);
         email = createField(DSL.name("email"), SQLDataType.VARCHAR);
+        password = createField(DSL.name("password"), SQLDataType.VARCHAR);
+        firstName = createField(DSL.name("first_name"), SQLDataType.VARCHAR);
+        lastName = createField(DSL.name("last_name"), SQLDataType.VARCHAR);
+        dateOfBirth = createField(DSL.name("date_of_birth"), SQLDataType.LOCALDATE);
+        role = createField(DSL.name("role"), SQLDataType.VARCHAR);
         createdAt = createField(DSL.name("created_at"), SQLDataType.LOCALDATETIME);
     }
 

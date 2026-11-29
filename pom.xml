@@ -16,6 +16,7 @@
 
         <!-- Dependencies -->
         <javalin.version>7.2.0</javalin.version>
+        <javalin.openapi.version>7.2.0</javalin.openapi.version>
         <guice.version>7.0.0</guice.version>
         <slf4j.version>2.0.17</slf4j.version>
         <logback.version>1.5.16</logback.version>
@@ -24,6 +25,7 @@
         <hikari.version>6.2.1</hikari.version>
         <flyway.version>10.22.0</flyway.version>
         <jooq.version>3.20.5</jooq.version>
+        <bcrypt.version>0.10.2</bcrypt.version>
         <testcontainers.version>1.21.4</testcontainers.version>
 
         <!-- Plugins -->
@@ -40,6 +42,18 @@
             <groupId>io.javalin</groupId>
             <artifactId>javalin</artifactId>
             <version>${javalin.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.javalin.community.openapi</groupId>
+            <artifactId>javalin-openapi-plugin</artifactId>
+            <version>${javalin.openapi.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.javalin.community.openapi</groupId>
+            <artifactId>javalin-swagger-plugin</artifactId>
+            <version>${javalin.openapi.version}</version>
         </dependency>
 
         <dependency>
@@ -94,6 +108,12 @@
             <groupId>org.jooq</groupId>
             <artifactId>jooq</artifactId>
             <version>${jooq.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>at.favre.lib</groupId>
+            <artifactId>bcrypt</artifactId>
+            <version>${bcrypt.version}</version>
         </dependency>
 
         <dependency>
@@ -161,6 +181,17 @@
                 <version>${maven.compiler.plugin.version}</version>
                 <configuration>
                     <release>${java.version}</release>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>io.javalin.community.openapi</groupId>
+                            <artifactId>openapi-annotation-processor</artifactId>
+                            <version>${javalin.openapi.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-Aopenapi.info.title=Minimal API</arg>
+                        <arg>-Aopenapi.info.version=1.0.0</arg>
+                    </compilerArgs>
                 </configuration>
             </plugin>
 

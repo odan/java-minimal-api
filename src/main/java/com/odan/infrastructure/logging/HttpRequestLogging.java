@@ -28,12 +28,13 @@ public final class HttpRequestLogging implements RequestLogger
     @Override
     public void handle(Context ctx, Float executionTimeMs)
     {
-        logger.info("""
-                {} {} -> {} ({} ms)
-                request headers: {}
-                request body: {}
-                response headers: {}
-                response body: {}""",
+        logger.info(
+                """
+                        {} {} -> {} ({} ms)
+                        request headers: {}
+                        request body: {}
+                        response headers: {}
+                        response body: {}""",
                 ctx.method(),
                 ctx.path(),
                 ctx.statusCode(),
