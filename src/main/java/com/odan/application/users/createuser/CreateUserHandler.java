@@ -43,10 +43,13 @@ public class CreateUserHandler implements Handler
     {
         var request = ctx.bodyAsClass(CreateUserRequest.class);
         logger.info("Create new user");
+
         validator.validate(request);
+
         try {
             var userId = repository.insertUser(request);
             logger.info("User created. User-ID: {}", userId);
+
             ctx.header("Location", "/api/users/" + userId);
             ctx.status(201).json(new CreateUserResponse(userId));
         } catch (RuntimeException exception) {

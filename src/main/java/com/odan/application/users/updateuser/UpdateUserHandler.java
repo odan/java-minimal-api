@@ -35,37 +35,28 @@ public class UpdateUserHandler implements Handler
                     @OpenApiParam(name = "id", type = Integer.class, description = "User id", required = true)}, requestBody = @OpenApiRequestBody(content = {
                             @OpenApiContent(from = UpdateUserRequest.class)}), responses = {
                                     @OpenApiResponse(status = "204", description = "Updated or missing user"),
-                                    @OpenApiResponse(status = "400", content = {
+                                    @OpenApiResponse(status = "400", description = "Invalid body or non-integer id", content = {
                                             @OpenApiContent(from = ValidationProblemDetails.class)}),
-                                    @OpenApiResponse(status = "401", description = "Missing or invalid API key"),
-                                    @OpenApiResponse(status = "404", description = "Non-integer id")
+                                    @OpenApiResponse(status = "401", description = "Missing or invalid API key")
                             })
     public void handle(Context ctx)
     {
-        var id = userId(ctx);
-        if (id == null) {
-            return;
-        }
+        int id = ctx.pathParamAsClass("id", Integer.class)
+                .required()
+                .get();
+
         var request = ctx.bodyAsClass(UpdateUserRequest.class);
         logger.info("Update user {}", id);
+
         validator.validate(id, request);
+
         try {
-            repository.updateUser(id, request.username == null ? "" : request.username, request.email);
+            repository.updateUser(id, request);
             logger.info("User updated. User-ID: {}", id);
             ctx.status(204);
         } catch (RuntimeException exception) {
             logger.error("Failed to update user", exception);
             throw exception;
-        }
-    }
-
-    private static Integer userId(Context ctx)
-    {
-        try {
-            return Integer.valueOf(ctx.pathParam("id"));
-        } catch (NumberFormatException exception) {
-            ctx.status(404);
-            return null;
         }
     }
 }

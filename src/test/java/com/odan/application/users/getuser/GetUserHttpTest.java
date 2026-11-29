@@ -1,6 +1,7 @@
 package com.odan.application.users.getuser;
 
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 
 import com.odan.testing.ApiClient;
@@ -50,13 +51,17 @@ class GetUserHttpTest
     }
 
     @Test
-    void shouldReturnNotFoundForNonIntegerId()
+    void shouldReturnBadRequestForNonIntegerId()
     {
         ApiClient.api()
                 .when()
                 .get("/api/users/abc")
                 .then()
-                .statusCode(404)
-                .body(equalTo(""));
+                .statusCode(400)
+                .body("type", equalTo("https://tools.ietf.org/html/rfc7231#section-6.5.1"))
+                .body("title", equalTo("One or more validation errors occurred."))
+                .body("status", equalTo(400))
+                .body("instance", equalTo("/api/users/abc"))
+                .body("errors.id", hasItem("TYPE_CONVERSION_FAILED"));
     }
 }

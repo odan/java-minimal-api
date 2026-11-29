@@ -2,6 +2,7 @@ package com.odan.application.users.getuser;
 
 import com.google.inject.Inject;
 import com.odan.infrastructure.exception.ProblemDetails;
+import com.odan.infrastructure.exception.ValidationProblemDetails;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import io.javalin.openapi.HttpMethod;
@@ -25,29 +26,22 @@ public class GetUserHandler implements Handler
     @OpenApi(path = "/api/users/{id}", methods = HttpMethod.GET, summary = "Get user", operationId = "getUser", tags = {
             "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, pathParams = {
                     @OpenApiParam(name = "id", type = Integer.class, description = "User id", required = true)}, responses = {
-                            @OpenApiResponse(status = "200", content = {@OpenApiContent(from = GetUserResponse.class)}),
+                            @OpenApiResponse(status = "200", content = {
+                                    @OpenApiContent(from = GetUserResponse.class)}),
+                            @OpenApiResponse(status = "400", description = "Non-integer id", content = {
+                                    @OpenApiContent(from = ValidationProblemDetails.class)}),
                             @OpenApiResponse(status = "401", description = "Missing or invalid API key"),
-                            @OpenApiResponse(status = "404", description = "Non-integer id"),
                             @OpenApiResponse(status = "500", description = "User not found", content = {
                                     @OpenApiContent(from = ProblemDetails.class)})
                     })
     public void handle(Context ctx)
     {
-        var id = userId(ctx);
-        if (id == null) {
-            return;
-        }
-        var user = repository.getUserById(id);
-        ctx.json(new GetUserResponse(user.id, user.username));
-    }
+        int id = ctx.pathParamAsClass("id", Integer.class)
+                .required()
+                .get();
 
-    private static Integer userId(Context ctx)
-    {
-        try {
-            return Integer.valueOf(ctx.pathParam("id"));
-        } catch (NumberFormatException exception) {
-            ctx.status(404);
-            return null;
-        }
+        var user = repository.getUserById(id);
+
+        ctx.json(new GetUserResponse(user.id, user.username));
     }
 }

@@ -15,9 +15,9 @@ public final class DeleteUserRepository
         this.dsl = dsl;
     }
 
-    public int deleteUser(int id)
+    public void deleteUser(int id)
     {
         var users = new UsersTable();
-        return dsl.deleteFrom(users).where(users.id.eq(id)).execute();
+        dsl.deleteFrom(users).where(users.id.eq(id)).execute();
     }
 }

@@ -2,6 +2,7 @@ package com.odan.testing;
 
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.LocalDate;
 import javax.sql.DataSource;
 
 public final class TestDatabase
@@ -39,6 +40,30 @@ public final class TestDatabase
         }
     }
 
+    public static StoredUser user(String username)
+    {
+        try (var connection = dataSource.getConnection();
+                var statement = connection.prepareStatement(
+                        "SELECT email, password, first_name, last_name, date_of_birth, role FROM users WHERE username = ?")) {
+            statement.setString(1, username);
+            try (var result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return null;
+                }
+                var birth = result.getDate("date_of_birth");
+                return new StoredUser(
+                        result.getString("email"),
+                        result.getString("password"),
+                        result.getString("first_name"),
+                        result.getString("last_name"),
+                        birth == null ? null : birth.toLocalDate(),
+                        result.getString("role"));
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
     public static void insertUser(String username, String email)
     {
         try (var connection = dataSource.getConnection();
@@ -53,6 +78,15 @@ public final class TestDatabase
         } catch (SQLException exception) {
             throw new IllegalStateException(exception);
         }
+    }
+
+    public record StoredUser(
+            String email,
+            String password,
+            String firstName,
+            String lastName,
+            LocalDate dateOfBirth,
+            String role) {
     }
 
     private static void execute(String sql)

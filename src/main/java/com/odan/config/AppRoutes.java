@@ -30,6 +30,10 @@ public final class AppRoutes
 
     public void register(JavalinConfig config)
     {
+        config.requestLogger.http(
+                (ctx, executionTimeMs) -> injector.getInstance(HttpRequestLogging.class)
+                        .handle(ctx, executionTimeMs));
+
         var routes = config.routes;
 
         routes.before(ctx -> {
@@ -38,10 +42,6 @@ public final class AppRoutes
                 injector.getInstance(ApiKeyAuthenticator.class).authenticate(ctx);
             }
         });
-
-        config.requestLogger.http(
-                (ctx, executionTimeMs) -> injector.getInstance(HttpRequestLogging.class)
-                        .handle(ctx, executionTimeMs));
 
         routes.get("/", of(HomeHandler.class));
         routes.get("/health", of(HealthHandler.class));
@@ -54,9 +54,11 @@ public final class AppRoutes
         routes.exception(ValidationException.class, (exception, ctx) -> {
             injector.getInstance(ValidationExceptionHandler.class).handle(exception, ctx);
         });
+
         routes.exception(Exception.class, (exception, ctx) -> {
             injector.getInstance(ErrorExceptionHandler.class).handle(exception, ctx);
         });
+
         routes.error(404, ctx -> ctx.status(404).result(""));
     }
 

@@ -84,7 +84,6 @@ GET /openapi
 GET /swagger
 ```
 
-Create accepts `username`, `email`, `password`, `firstName`, `lastName`, `dateOfBirth`, and `role`. The password is stored as a bcrypt `$2a$` hash with cost 12 and is never returned. List returns `id`, `username`, and `email`. Get by id returns `userId` and `userName`. Update changes `username` and `email`.
 
 Request and response logs go to `logs/http.log`, separate from `logs/app.log`. The log line includes the full URL. `X-Forwarded-Proto` and `X-Forwarded-Host` replace the scheme and host when they are present. `X-API-Key`, `Authorization`, cookies, and JSON `password` are redacted. The logged response body is limited to 1024 bytes.
 

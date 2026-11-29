@@ -30,9 +30,11 @@ public class FindUsersHandler implements Handler
     public void handle(Context ctx)
     {
         var items = new ArrayList<FindUsersItem>();
+
         for (var row : repository.findUsers()) {
             items.add(new FindUsersItem(row.id, row.username, row.email));
         }
+
         ctx.json(new FindUsersResponse(items));
     }
 }
