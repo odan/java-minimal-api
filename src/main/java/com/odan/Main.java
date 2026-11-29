@@ -4,6 +4,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.odan.config.AppConfig;
 import com.odan.config.AppModule;
+import com.odan.infrastructure.persistence.DatabaseMigrator;
 import io.javalin.Javalin;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +28,7 @@ public class Main
 
         logger.info("Environment: {}", config.profile());
         logger.info("Version: {}", config.appVersion());
+        injector.getInstance(DatabaseMigrator.class).migrate();
         injector.getInstance(Javalin.class).start(config.serverHttpPort());
     }
 }

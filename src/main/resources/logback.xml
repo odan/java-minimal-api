@@ -29,6 +29,9 @@
         <maxFlushTime>2000</maxFlushTime>
     </appender>
 
+    <logger name="org.jooq.Constants" level="OFF" />
+    <logger name="org.jooq.impl.DefaultExecuteContext.logVersionSupport" level="OFF" />
+
     <root level="DEBUG">
         <appender-ref ref="CONSOLE" />
         <appender-ref ref="ASYNC_FILE" />

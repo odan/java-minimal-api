@@ -1,0 +1,39 @@
+package com.odan.application.users.createuser;
+
+import com.google.inject.Inject;
+import com.odan.infrastructure.table.UsersTable;
+import org.jooq.DSLContext;
+
+public final class CreateUserRepository
+{
+
+    private final DSLContext dsl;
+
+    @Inject
+    public CreateUserRepository(DSLContext dsl)
+    {
+        this.dsl = dsl;
+    }
+
+    public boolean existsUsername(String username)
+    {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("username");
+        }
+        var users = new UsersTable();
+        return dsl.fetchExists(dsl.selectOne().from(users).where(users.username.eq(username)));
+    }
+
+    public int insertUser(String username)
+    {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("username");
+        }
+        var users = new UsersTable();
+        var id = dsl.insertInto(users).set(users.username, username).returningResult(users.id).fetchOne(users.id);
+        if (id == null) {
+            throw new IllegalStateException("Insert did not return an id");
+        }
+        return id;
+    }
+}

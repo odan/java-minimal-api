@@ -1,19 +1,22 @@
 # Minimal API (Javalin + Guice)
 
-A lightweight Java API using:
+A JSON API ported from the ASP.NET app. No templates.
 
-- Java 21
+- Java 25
 - Javalin
-- Google Guice (Dependency Injection)
-- SmallRye Config (Typesafe Configuration)
-- Maven (Build)
+- Google Guice
+- SmallRye Config
+- PostgreSQL, HikariCP, jOOQ, Flyway
+- Maven
 
 ## Requirements
 
 Install:
 
-- Java 21+
+- Java 25+
 - Maven 3.9+
+- PostgreSQL for local runs
+- Docker for `mvn test`
 
 Check versions:
 
@@ -25,160 +28,92 @@ mvn --version
 ## Project Structure
 
 ```text
-src/main/java/com/odan
-├── Main.java
-├── config/
-│   ├── AppConfig.java
-│   ├── AppModule.java
-│   └── AppRoutes.java
-├── exception/
-│   ├── ApiException.java
-│   └── ErrorResponse.java
-├── health/
-│   └── handler/
-│       └── HealthHandler.java
-├── home/
-│   └── handler/
-│       └── HomeHandler.java
-├── settings/
-│   └── handler/
-│       └── SettingsHandler.java
-└── user/
-    ├── domain/
-    │   └── UserEntity.java
-    ├── dto/
-    │   └── UserResponse.java
-    ├── handler/
-    │   └── GetUsersHandler.java
-    ├── mapper/
-    │   └── UserMapper.java
-    ├── repository/
-    │   └── UserRepository.java
-    └── service/
-        └── UserService.java
-
-src/main/resources/
-├── META-INF/
-│   ├── microprofile-config.properties
-│   ├── microprofile-config-dev.properties
-│   ├── microprofile-config-prod.properties
-│   └── microprofile-config-test.properties
-├── public/                 # Static assets
-├── templates/
-│   ├── layouts/
-│   │   └── main.hbs
-│   └── pages/
-│       ├── dashboard.hbs
-│       └── settings.hbs
-└── logback.xml
+.
+├── docs/
+│   ├── database-transactions.md
+│   └── testing.md
+├── src/main/java/com/odan/
+│   ├── Main.java
+│   ├── config/                         AppConfig, AppModule, AppRoutes
+│   ├── application/
+│   │   ├── home/
+│   │   ├── health/
+│   │   ├── util/validation/
+│   │   └── users/
+│   │       ├── createuser/
+│   │       ├── findusers/
+│   │       ├── getuser/
+│   │       ├── updateuser/
+│   │       └── deleteuser/
+│   └── infrastructure/
+│       ├── exception/
+│       ├── logging/
+│       ├── persistence/                DataSource, Flyway, TransactionFactory
+│       ├── security/
+│       └── table/                      UsersTable
+├── src/main/resources/
+│   ├── logback.xml
+│   ├── META-INF/                       microprofile-config*.properties
+│   └── infrastructure/
+│       ├── migrations/                 {yyyyMMddHHmmss}_Init.sql
+│       └── schema/                     schema.sql, not executed by Flyway
+└── src/test/java/com/odan/
+    ├── config/TestModule.java
+    ├── testing/                        HttpTestExtension, TestClock, TestDatabase
+    └── application/                    HTTP tests per slice
 ```
+
+Use cases live in one folder per slice: handler, repository, and, when needed, validator, request, and response. `infrastructure` is the database, API key, errors, and logging.
 
 ## Architecture
 
-Dependency flow:
+Use cases live under `application`. Each slice folder holds its handler, repository, and, when needed, validator and request or response types. `infrastructure` holds the database, API-key check, problem details, and logging.
+
+Routes are registered in `com.odan.config.AppRoutes`. `/api/**` requires `X-API-Key`.
 
 ```text
-AppRoutes
-  -> Handler
-      -> Service
-          -> Repository
+GET  /health
+GET  /
+GET  /api/users
+GET  /api/users/{id}
+POST /api/users
+PUT  /api/users/{id}
+DELETE /api/users/{id}
 ```
-
-Example:
-
-```text
-/users
-  -> GetUsersHandler
-      -> UserService
-          -> UserRepository
-```
-
-Routes are registered centrally in:
-
-```java
-com.odan.config.AppRoutes
-```
-
-Example:
-
-```java
-app.get("/users", injector.getInstance(GetUsersHandler.class));
-```
-
-Handlers are resolved through Guice when a route is registered.
 
 ## Compile
 
-Compile sources:
-
-```bas
+```bash
 mvn compile
 ```
 
 ## Run (Development)
 
-Run application:
-
-```
+```bash
 mvn exec:java
 ```
 
-Default server:
+Default server: `http://localhost:8080`
 
-```text
-http://localhost:8080
-```
-
-Test endpoints:
-
-```
+```bash
 curl http://localhost:8080/health
+curl http://localhost:8080/
+curl -H "X-API-Key: $API_KEY" http://localhost:8080/api/users
 ```
 
-```
-curl http://localhost:8080/users
-```
-
-## Clean
-
-Remove generated artifacts:
-
-```
-mvn clean
-```
+Copy `.env.example` and export `DB_JDBC_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `API_KEY` before starting. PostgreSQL must already be running.
 
 ## Build
 
-Create jar:
-
-```
+```bash
 mvn package
 ```
 
-Generated file:
-
-```text
-target/minimal-api-1.0.0.jar
-```
-
-## Run Built Jar
-
-If jar is executable:
+Generated file: `target/minimal-api-1.0.0.jar`
 
 ```bash
 java -jar target/minimal-api-1.0.0.jar
-```
-
-Or use exec:java with profile:
-
-```bash
 mvn exec:java -Dsmallrye.config.profile=prod
-```
-
-## Clean + Rebuild
-
-```bash
-mvn clean package
 ```
 
 ## Run Tests
@@ -187,184 +122,41 @@ mvn clean package
 mvn test
 ```
 
+Tests start PostgreSQL with Testcontainers and need Docker.
+
 ## Code Formatting
 
-This project uses [Spotless](https://github.com/diffplug/spotless) with the Eclipse JDT formatter to enforce consistent Java code style.
-
-Formatting rules are defined in:
-
-```text
-spotless.xml
-```
-
-Check formatting (fails build if violations found):
+Formatting rules are in `spotless.xml`.
 
 ```bash
 mvn spotless:check
-```
-
-Automatically fix formatting violations:
-
-```bash
 mvn spotless:apply
-```
-
-Fix then verify:
-
-```bash
-mvn spotless:apply && mvn spotless:check
 ```
 
 ## Dependency Injection
 
-Guice bindings:
-
-```java
-bind(GetUsersHandler.class).in(Singleton.class);
-bind(UserService.class).in(Singleton.class);
-bind(UserRepository.class).in(Singleton.class);
-```
-
-Lazy singleton creation:
-
-- created on first use
-- reused afterwards
+Handlers and repositories are created per request. `DataSource`, `Clock`, `Javalin`, and `AppConfig` are singletons. See `AppModule`.
 
 ## Configuration
 
-Configuration files:
+Priority, highest first:
 
-```text
-src/main/resources/META-INF/*.properties
-```
-
-### Priorities
-
-1. System Properties (highest priority → wins over everything)
-
-   Example: `-Dserver.http-port=80`
-
-2. Environment Variables (wins over .env and config files)
-
-   Example: `SERVER_HTTP_PORT=80`
-
-3. `.env` file (wins over config files, but loses against real ENV)
-
-   Example: `SERVER_HTTP_PORT=80`
-
-4. microprofile-config-{profile}.properties (wins over default config file)
-
-   Example: `server.http-port=80`
-
-5. microprofile-config.properties (lowest priority → overridden by all above)
-
-   Example: `server.http-port=80`
-
-Note: `.env` does not override existing system properties.
-
-### Profile
-
-The active configuration profile is set via `smallrye.config.profile`:
+1. System properties (`-Dserver.http-port=80`)
+2. Environment variables (`SERVER_HTTP_PORT=80`, `DB_JDBC_URL`, `API_KEY`)
+3. `.env`
+4. `microprofile-config-{profile}.properties`
+5. `microprofile-config.properties`
 
 ```bash
--Dsmallrye.config.profile=prod     # production
--Dsmallrye.config.profile=dev      # development (default)
--Dsmallrye.config.profile=test     # tests
+-Dsmallrye.config.profile=prod
+-Dsmallrye.config.profile=dev      # default
+-Dsmallrye.config.profile=test     # set by Surefire
 ```
-
-The default profile is `dev` (defined in `AppConfig.java`).
 
 ## SSL / HTTPS
 
-This application runs on HTTP only. For production deployments, SSL/TLS termination should be handled by a reverse proxy. This approach provides several benefits:
-
-- **No application restart required** when certificates are renewed
-- **Centralized certificate management** across multiple applications
-- **Automatic certificate renewal** with Let's Encrypt and Certbot
-- **Better performance** through connection pooling and HTTP/2 support at the proxy level
-
-Recommended Setup: HAProxy with Let's Encrypt and Certbot
-
-Certbot runs twice daily via systemd timer. When a certificate is renewed, the hook automatically:
-- Combines the new certificate and key
-- Reloads HAProxy to apply the new certificate
-
-## Useful Maven Commands
-
-Compile:
-
-```
-mvn compile
-```
-
-Run:
-
-```
-mvn exec:java
-```
-
-Test:
-
-```
-mvn test
-```
-
-Clean:
-
-```
-mvn clean
-```
-
-Build:
-
-```
-mvn package
-```
-
-Clean + Build:
-
-```
-mvn clean package
-```
-
-Dependency tree:
-
-```
-mvn dependency:tree
-```
-
-## Visual Studio Code
-
-Example: `launch.json`
-
-```json
-{
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "type": "java",
-            "name": "Launch Application",
-            "request": "launch",
-            "mainClass": "com.odan.Main",
-            "projectName": "minimal-api",
-            "serverReadyAction": {
-                "pattern": "Listening on http://localhost:(\\d+)/",
-                "uriFormat": "http://localhost:%s",
-                "action": "openExternally"
-            }
-        }
-    ]
-}
-
-```
+The application speaks HTTP only. Terminate TLS at a reverse proxy.
 
 ## Future Extensions
 
-Possible next steps:
-
-- Request validation
-- JSON serialization config
-- Middleware
-- Authentication
-- Database integration
 - OpenAPI/Swagger

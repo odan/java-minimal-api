@@ -2,12 +2,18 @@ package com.odan.config;
 
 import com.google.inject.Inject;
 import com.google.inject.Injector;
-import com.odan.exception.ApiException;
-import com.odan.exception.ErrorResponse;
-import com.odan.health.handler.HealthHandler;
-import com.odan.home.handler.HomeHandler;
-import com.odan.settings.handler.SettingsHandler;
-import com.odan.user.handler.GetUsersHandler;
+import com.odan.application.health.HealthHandler;
+import com.odan.application.home.HomeHandler;
+import com.odan.application.users.createuser.CreateUserHandler;
+import com.odan.application.users.deleteuser.DeleteUserHandler;
+import com.odan.application.users.findusers.FindUsersHandler;
+import com.odan.application.users.getuser.GetUserHandler;
+import com.odan.application.users.updateuser.UpdateUserHandler;
+import com.odan.application.util.validation.InputValidationException;
+import com.odan.infrastructure.exception.ErrorExceptionHandler;
+import com.odan.infrastructure.exception.ValidationExceptionHandler;
+import com.odan.infrastructure.logging.HttpRequestLogging;
+import com.odan.infrastructure.security.ApiKeyAuthenticator;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Handler;
 
@@ -26,24 +32,30 @@ public final class AppRoutes
     {
         var routes = config.routes;
 
+        routes.before(ctx -> {
+            var path = ctx.path();
+            if ("/api".equals(path) || path.startsWith("/api/")) {
+                injector.getInstance(ApiKeyAuthenticator.class).authenticate(ctx);
+            }
+        });
+
         routes.get("/", of(HomeHandler.class));
-        routes.get("/settings", of(SettingsHandler.class));
         routes.get("/health", of(HealthHandler.class));
-        routes.get("/users", of(GetUsersHandler.class));
+        routes.get("/api/users", of(FindUsersHandler.class));
+        routes.get("/api/users/{id}", of(GetUserHandler.class));
+        routes.post("/api/users", of(CreateUserHandler.class));
+        routes.put("/api/users/{id}", of(UpdateUserHandler.class));
+        routes.delete("/api/users/{id}", of(DeleteUserHandler.class));
 
-        routes.exception(ApiException.class, (e, ctx) -> {
-            ctx.status(e.getStatusCode());
-            ctx.json(new ErrorResponse(e.getMessage()));
+        routes.after(ctx -> injector.getInstance(HttpRequestLogging.class).after(ctx));
+
+        routes.exception(InputValidationException.class, (exception, ctx) -> {
+            injector.getInstance(ValidationExceptionHandler.class).handle(exception, ctx);
         });
-
-        // catch-all
-        routes.exception(Exception.class, (e, ctx) -> {
-            e.printStackTrace(); // or use proper logger
-            ctx.status(500).json(new ErrorResponse("Internal Server Error"));
+        routes.exception(Exception.class, (exception, ctx) -> {
+            injector.getInstance(ErrorExceptionHandler.class).handle(exception, ctx);
         });
-
-        routes.error(404, ctx -> ctx.json(new ErrorResponse("Not found")));
-        routes.error(500, ctx -> ctx.json(new ErrorResponse("Internal Server Error")));
+        routes.error(404, ctx -> ctx.status(404).result(""));
     }
 
     private Handler of(Class<? extends Handler> clazz)

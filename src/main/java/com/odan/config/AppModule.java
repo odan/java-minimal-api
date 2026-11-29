@@ -1,33 +1,46 @@
 package com.odan.config;
 
-import com.github.jknack.handlebars.Handlebars;
-import com.github.jknack.handlebars.io.ClassPathTemplateLoader;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.inject.AbstractModule;
 import com.google.inject.Injector;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
-import com.odan.util.HandlebarsRenderer;
+import com.odan.infrastructure.persistence.JdbcTransactionFactory;
+import com.odan.infrastructure.persistence.TransactionFactory;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
-import io.javalin.rendering.FileRenderer;
+import io.javalin.json.JavalinJackson;
 import io.smallrye.config.SmallRyeConfig;
 import io.smallrye.config.SmallRyeConfigBuilder;
+import java.time.Clock;
+import javax.sql.DataSource;
+import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
 import org.slf4j.LoggerFactory;
 
 public class AppModule extends AbstractModule
 {
 
+    static
+    {
+        System.setProperty("org.jooq.no-tips", "true");
+    }
+
     @Override
     protected void configure()
     {
-        bind(FileRenderer.class).to(HandlebarsRenderer.class).in(Singleton.class);
+        bind(TransactionFactory.class).to(JdbcTransactionFactory.class);
     }
 
     @Provides
     @Singleton
     public SmallRyeConfig provideSmallRyeConfig()
     {
-        return new SmallRyeConfigBuilder().addDefaultInterceptors()// extra
-                .addDiscoveredInterceptors() // extra
+        return new SmallRyeConfigBuilder().addDefaultInterceptors()
+                .addDiscoveredInterceptors()
                 .addDefaultSources()
                 .addDiscoveredSources()
                 .addDiscoveredConverters()
@@ -44,11 +57,41 @@ public class AppModule extends AbstractModule
 
     @Provides
     @Singleton
-    public Javalin provideJavalin(Injector injector, FileRenderer fileRenderer, AppRoutes routes)
+    public DataSource provideDataSource(AppConfig config)
+    {
+        var hikari = new HikariConfig();
+        hikari.setJdbcUrl(config.dbJdbcUrl());
+        hikari.setUsername(config.dbUsername());
+        hikari.setPassword(config.dbPassword());
+        hikari.setMaximumPoolSize(10);
+        var dataSource = new HikariDataSource(hikari);
+        Runtime.getRuntime().addShutdownHook(new Thread(dataSource::close));
+        return dataSource;
+    }
+
+    @Provides
+    @Singleton
+    public DSLContext provideDsl(DataSource dataSource)
+    {
+        return DSL.using(dataSource, SQLDialect.POSTGRES);
+    }
+
+    @Provides
+    @Singleton
+    public Clock provideClock()
+    {
+        return Clock.systemUTC();
+    }
+
+    @Provides
+    @Singleton
+    public Javalin provideJavalin(Injector injector, AppRoutes routes)
     {
         var javalin = Javalin.create(config -> {
-            config.fileRenderer(fileRenderer);
-            config.staticFiles.add("/public");
+            config.jsonMapper(new JavalinJackson().updateMapper(mapper -> {
+                mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+                mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+            }));
             routes.register(config);
         });
 
@@ -58,12 +101,5 @@ public class AppModule extends AbstractModule
         }));
 
         return javalin;
-    }
-
-    @Provides
-    @Singleton
-    public Handlebars provideHandlebars()
-    {
-        return new Handlebars(new ClassPathTemplateLoader("/templates", ".hbs"));
     }
 }
