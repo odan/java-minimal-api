@@ -12,11 +12,14 @@ class HomeHandlerHttpTest
 {
 
     @Test
-    void shouldReturnHelloWorld()
+    void shouldReturnService()
     {
         get("/")
                 .then()
                 .statusCode(200)
-                .body(equalTo("\"Hello, World!\""));
+                .body("name", equalTo("Minimal API (Test)"))
+                .body("version", equalTo("1.0.0"))
+                .body("health", equalTo("/health"))
+                .body("openapi", equalTo("/openapi"));
     }
 }

@@ -1,5 +1,7 @@
 package com.odan.application.home;
 
+import com.google.inject.Inject;
+import com.odan.config.AppConfig;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import io.javalin.openapi.HttpMethod;
@@ -14,16 +16,24 @@ public class HomeHandler implements Handler
 
     private static final Logger logger = LoggerFactory.getLogger(HomeHandler.class);
 
-    @OpenApi(path = "/", methods = HttpMethod.GET, summary = "Hello", operationId = "getHome", tags = {
+    private final AppConfig config;
+
+    @Inject
+    public HomeHandler(AppConfig config)
+    {
+        this.config = config;
+    }
+
+    @OpenApi(path = "/", methods = HttpMethod.GET, summary = "Service", operationId = "getHome", tags = {
             "Home"}, responses = {
-                    @OpenApiResponse(status = "200", description = "JSON string", content = {
-                            @OpenApiContent(from = String.class)
-                    })
+                    @OpenApiResponse(status = "200", content = {@OpenApiContent(from = HomeResponse.class)})
             })
     public void handle(Context ctx)
     {
         logger.info("Home action");
-        ctx.contentType("application/json");
-        ctx.result("\"Hello, World!\"");
+        ctx.json(new HomeResponse(config.appName(), config.appVersion(), "/health", "/openapi"));
+    }
+
+    public record HomeResponse(String name, String version, String health, String openapi) {
     }
 }
