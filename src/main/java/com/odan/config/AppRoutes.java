@@ -9,9 +9,9 @@ import com.odan.application.users.deleteuser.DeleteUserHandler;
 import com.odan.application.users.findusers.FindUsersHandler;
 import com.odan.application.users.getuser.GetUserHandler;
 import com.odan.application.users.updateuser.UpdateUserHandler;
-import com.odan.application.util.validation.InputValidationException;
 import com.odan.infrastructure.exception.ErrorExceptionHandler;
 import com.odan.infrastructure.exception.ValidationExceptionHandler;
+import io.javalin.validation.ValidationException;
 import com.odan.infrastructure.logging.HttpRequestLogging;
 import com.odan.infrastructure.security.ApiKeyAuthenticator;
 import io.javalin.config.JavalinConfig;
@@ -49,7 +49,7 @@ public final class AppRoutes
 
         routes.after(ctx -> injector.getInstance(HttpRequestLogging.class).after(ctx));
 
-        routes.exception(InputValidationException.class, (exception, ctx) -> {
+        routes.exception(ValidationException.class, (exception, ctx) -> {
             injector.getInstance(ValidationExceptionHandler.class).handle(exception, ctx);
         });
         routes.exception(Exception.class, (exception, ctx) -> {
