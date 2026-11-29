@@ -39,6 +39,9 @@ public final class AppRoutes
             }
         });
 
+        config.requestLogger.http((ctx, executionTimeMs) -> injector.getInstance(HttpRequestLogging.class)
+                .handle(ctx, executionTimeMs));
+
         routes.get("/", of(HomeHandler.class));
         routes.get("/health", of(HealthHandler.class));
         routes.get("/api/users", of(FindUsersHandler.class));
@@ -46,8 +49,6 @@ public final class AppRoutes
         routes.post("/api/users", of(CreateUserHandler.class));
         routes.put("/api/users/{id}", of(UpdateUserHandler.class));
         routes.delete("/api/users/{id}", of(DeleteUserHandler.class));
-
-        routes.after(ctx -> injector.getInstance(HttpRequestLogging.class).after(ctx));
 
         routes.exception(ValidationException.class, (exception, ctx) -> {
             injector.getInstance(ValidationExceptionHandler.class).handle(exception, ctx);
