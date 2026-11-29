@@ -18,7 +18,7 @@ Register routes in `AppRoutes.register()` via `of(Handler.class)`. That creates 
 
 Javalin's `ValidationException` becomes 400 problem details. Any other exception becomes 500 problem details. Unknown paths and explicit 404s have an empty body.
 
-Flyway runs `infrastructure/migrations` before the server listens. `infrastructure/schema/schema.sql` is the canonical schema and is not executed. `TransactionFactory.begin()` returns a `Transaction` whose `dsl()` shares one connection. The caller commits or rolls back in `try` / `catch`. See `docs/database-transactions.md`.
+Flyway runs `migrations` before the server listens. `schema/schema.sql` is the canonical schema and is not executed. `TransactionFactory.begin()` returns a `Transaction` whose `dsl()` shares one connection. The caller commits or rolls back in `try` / `catch`. See `docs/database-transactions.md`.
 
 ## Naming
 

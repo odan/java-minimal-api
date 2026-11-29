@@ -24,7 +24,7 @@ public final class DatabaseMigrator
         try {
             var flyway = Flyway.configure()
                     .dataSource(dataSource)
-                    .locations("classpath:infrastructure/migrations")
+                    .locations("classpath:migrations")
                     .sqlMigrationPrefix("")
                     .sqlMigrationSeparator("_")
                     .table("schema_migrations")

@@ -56,9 +56,8 @@ mvn --version
 ├── src/main/resources/
 │   ├── logback.xml
 │   ├── META-INF/                       microprofile-config*.properties
-│   └── infrastructure/
-│       ├── migrations/                 {yyyyMMddHHmmss}_Init.sql
-│       └── schema/                     schema.sql, not executed by Flyway
+│   ├── migrations/                     {yyyyMMddHHmmss}_Init.sql
+│   └── schema/                         schema.sql, not executed by Flyway
 └── src/test/java/com/odan/
     ├── config/TestModule.java
     ├── testing/                        HttpTestExtension, TestClock, TestDatabase
