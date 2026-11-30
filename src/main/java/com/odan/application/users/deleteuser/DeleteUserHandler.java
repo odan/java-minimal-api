@@ -26,16 +26,12 @@ public final class DeleteUserHandler implements Handler
         this.repository = repository;
     }
 
-    @OpenApi(path = "/api/users/{id}", methods = HttpMethod.DELETE, summary = "Delete user", operationId = "deleteUser", tags = {
-            "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, pathParams = {
-                    @OpenApiParam(name = "id", type = Long.class, description = "User id", required = true)}, responses = {
-                            @OpenApiResponse(status = "204", description = "Deleted"),
-                            @OpenApiResponse(status = "400", description = "Non-integer id", content = {
-                                    @OpenApiContent(from = ProblemDetail.class)}),
-                            @OpenApiResponse(status = "401", description = "Missing or invalid API key"),
-                            @OpenApiResponse(status = "404", description = "Missing user", content = {
-                                    @OpenApiContent(from = ProblemDetail.class)})
-                    })
+    @OpenApi(path = "/api/users/{id}", methods = HttpMethod.DELETE, security = @OpenApiSecurity(name = "ApiKey"), pathParams = @OpenApiParam(name = "id", type = Long.class, required = true), responses = {
+            @OpenApiResponse(status = "204"),
+            @OpenApiResponse(status = "400", content = @OpenApiContent(from = ProblemDetail.class)),
+            @OpenApiResponse(status = "401"),
+            @OpenApiResponse(status = "404", content = @OpenApiContent(from = ProblemDetail.class))
+    })
     public void handle(Context ctx)
     {
         var id = ctx.pathParamAsClass("id", Long.class)

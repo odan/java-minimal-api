@@ -22,17 +22,12 @@ public final class GetUserHandler implements Handler
         this.repository = repository;
     }
 
-    @OpenApi(path = "/api/users/{id}", methods = HttpMethod.GET, summary = "Get user", operationId = "getUser", tags = {
-            "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, pathParams = {
-                    @OpenApiParam(name = "id", type = Long.class, description = "User id", required = true)}, responses = {
-                            @OpenApiResponse(status = "200", content = {
-                                    @OpenApiContent(from = GetUserResponse.class)}),
-                            @OpenApiResponse(status = "400", description = "Non-integer id", content = {
-                                    @OpenApiContent(from = ProblemDetail.class)}),
-                            @OpenApiResponse(status = "401", description = "Missing or invalid API key"),
-                            @OpenApiResponse(status = "404", description = "User not found", content = {
-                                    @OpenApiContent(from = ProblemDetail.class)})
-                    })
+    @OpenApi(path = "/api/users/{id}", methods = HttpMethod.GET, security = @OpenApiSecurity(name = "ApiKey"), pathParams = @OpenApiParam(name = "id", type = Long.class, required = true), responses = {
+            @OpenApiResponse(status = "200", content = @OpenApiContent(from = GetUserResponse.class)),
+            @OpenApiResponse(status = "400", content = @OpenApiContent(from = ProblemDetail.class)),
+            @OpenApiResponse(status = "401"),
+            @OpenApiResponse(status = "404", content = @OpenApiContent(from = ProblemDetail.class))
+    })
     public void handle(Context ctx)
     {
         var id = ctx.pathParamAsClass("id", Long.class)

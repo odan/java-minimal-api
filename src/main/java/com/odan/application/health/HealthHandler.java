@@ -20,12 +20,10 @@ public final class HealthHandler implements Handler
         this.repository = repository;
     }
 
-    @OpenApi(path = "/health", methods = HttpMethod.GET, summary = "Health", operationId = "getHealth", tags = {
-            "Health"}, responses = {
-                    @OpenApiResponse(status = "200", content = {@OpenApiContent(from = HealthResponse.class)}),
-                    @OpenApiResponse(status = "500", description = "Database unavailable", content = {
-                            @OpenApiContent(from = ProblemDetail.class)})
-            })
+    @OpenApi(path = "/health", methods = HttpMethod.GET, responses = {
+            @OpenApiResponse(status = "200", content = @OpenApiContent(from = HealthResponse.class)),
+            @OpenApiResponse(status = "500", content = @OpenApiContent(from = ProblemDetail.class))
+    })
     public void handle(Context ctx)
     {
         repository.checkConnection();

@@ -30,15 +30,11 @@ public final class UpdateUserHandler implements Handler
         this.repository = repository;
     }
 
-    @OpenApi(path = "/api/users/{id}", methods = HttpMethod.PATCH, summary = "Update user", description = "Returns 204 even when no row matches.", operationId = "updateUser", tags = {
-            "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, pathParams = {
-                    @OpenApiParam(name = "id", type = Long.class, description = "User id", required = true)}, requestBody = @OpenApiRequestBody(content = {
-                            @OpenApiContent(from = UpdateUserRequest.class)}), responses = {
-                                    @OpenApiResponse(status = "204", description = "Updated or missing user"),
-                                    @OpenApiResponse(status = "400", description = "Invalid body or non-integer id", content = {
-                                            @OpenApiContent(from = ProblemDetail.class)}),
-                                    @OpenApiResponse(status = "401", description = "Missing or invalid API key")
-                            })
+    @OpenApi(path = "/api/users/{id}", methods = HttpMethod.PATCH, security = @OpenApiSecurity(name = "ApiKey"), pathParams = @OpenApiParam(name = "id", type = Long.class, required = true), requestBody = @OpenApiRequestBody(content = @OpenApiContent(from = UpdateUserRequest.class)), responses = {
+            @OpenApiResponse(status = "204"),
+            @OpenApiResponse(status = "400", content = @OpenApiContent(from = ProblemDetail.class)),
+            @OpenApiResponse(status = "401")
+    })
     public void handle(Context ctx)
     {
         var id = ctx.pathParamAsClass("id", Long.class)

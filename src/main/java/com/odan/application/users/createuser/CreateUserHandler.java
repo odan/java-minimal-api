@@ -29,16 +29,11 @@ public final class CreateUserHandler implements Handler
         this.repository = repository;
     }
 
-    @OpenApi(path = "/api/users", methods = HttpMethod.POST, summary = "Create user", operationId = "createUser", tags = {
-            "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, requestBody = @OpenApiRequestBody(content = {
-                    @OpenApiContent(from = CreateUserRequest.class)}), responses = {
-                            @OpenApiResponse(status = "201", description = "Created", content = {
-                                    @OpenApiContent(from = CreateUserResponse.class)
-                            }),
-                            @OpenApiResponse(status = "400", content = {
-                                    @OpenApiContent(from = ProblemDetail.class)}),
-                            @OpenApiResponse(status = "401", description = "Missing or invalid API key")
-                    })
+    @OpenApi(path = "/api/users", methods = HttpMethod.POST, security = @OpenApiSecurity(name = "ApiKey"), requestBody = @OpenApiRequestBody(content = @OpenApiContent(from = CreateUserRequest.class)), responses = {
+            @OpenApiResponse(status = "201", content = @OpenApiContent(from = CreateUserResponse.class)),
+            @OpenApiResponse(status = "400", content = @OpenApiContent(from = ProblemDetail.class)),
+            @OpenApiResponse(status = "401")
+    })
     public void handle(Context ctx)
     {
         var request = ctx.bodyAsClass(CreateUserRequest.class);

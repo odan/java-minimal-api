@@ -24,10 +24,9 @@ public final class HomeHandler implements Handler
         this.config = config;
     }
 
-    @OpenApi(path = "/", methods = HttpMethod.GET, summary = "Service", operationId = "getHome", tags = {
-            "Home"}, responses = {
-                    @OpenApiResponse(status = "200", content = {@OpenApiContent(from = HomeResponse.class)})
-            })
+    @OpenApi(path = "/", methods = HttpMethod.GET, responses = {
+            @OpenApiResponse(status = "200", content = @OpenApiContent(from = HomeResponse.class))
+    })
     public void handle(Context ctx)
     {
         logger.info("Home action");

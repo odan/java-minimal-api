@@ -22,11 +22,10 @@ public final class FindUsersHandler implements Handler
         this.repository = repository;
     }
 
-    @OpenApi(path = "/api/users", methods = HttpMethod.GET, summary = "List users", operationId = "findUsers", tags = {
-            "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, responses = {
-                    @OpenApiResponse(status = "200", content = {@OpenApiContent(from = FindUsersResponse.class)}),
-                    @OpenApiResponse(status = "401", description = "Missing or invalid API key")
-            })
+    @OpenApi(path = "/api/users", methods = HttpMethod.GET, security = @OpenApiSecurity(name = "ApiKey"), responses = {
+            @OpenApiResponse(status = "200", content = @OpenApiContent(from = FindUsersResponse.class)),
+            @OpenApiResponse(status = "401")
+    })
     public void handle(Context ctx)
     {
         var items = new ArrayList<FindUsersItem>();
