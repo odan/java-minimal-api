@@ -25,6 +25,7 @@ import com.odan.infrastructure.security.ApiKeyAuthenticator;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Handler;
 import io.javalin.http.HttpResponseException;
+import io.javalin.http.NotFoundResponse;
 import io.javalin.validation.ValidationException;
 
 public final class AppRoutes
@@ -65,10 +66,10 @@ public final class AppRoutes
         routes.exception(ValidationException.class, new ValidationExceptionHandler());
         routes.exception(InputValidationException.class, new InputValidationExceptionHandler());
         routes.exception(NotFoundException.class, new NotFoundExceptionHandler());
+        routes.exception(NotFoundResponse.class, new NotFoundErrorHandler());
         routes.exception(HttpResponseException.class, new HttpResponseExceptionHandler());
         routes.exception(Exception.class, new UnhandledExceptionHandler());
 
-        routes.error(404, new NotFoundErrorHandler());
         routes.error(500, new InternalServerErrorHandler());
     }
 
