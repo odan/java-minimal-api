@@ -1,88 +1,160 @@
 # Database transactions
 
-Single statements do not need a transaction. `CreateUserRepository.insertUser` and the other repositories each borrow a connection from HikariCP, run one statement, and return the connection. PostgreSQL commits that statement on its own.
+This project uses jOOQ-managed transactions through
+`com.odan.infrastructure.persistence.TransactionRunner`. Handlers own the use-case boundary; repositories execute
+queries with the transactional `DSLContext` supplied by the handler. Guice binds the runner in `AppModule`.
 
-Use a transaction when two or more writes must succeed or fail together. [jOOQ transaction management](https://www.jooq.org/doc/latest/manual/sql-execution/transaction-management/) can do that with a callback, or with JDBC `commit()` / `rollback()` on a connection you hold yourself. This project uses the JDBC handle, so the `try` / `catch` decides commit and rollback.
+- Handlers MUST inject `TransactionRunner` for multiple database operations that must succeed or fail together. MUST NOT add explicit transactions for a use case that always performs one database operation.
+- Transactional repository methods MUST accept and use the callback's `DSLContext transaction`; queries on the injected context do not automatically join it.
+- Related primary and optional writes MUST share one callback. Callbacks MUST let exceptions propagate so jOOQ can roll back; normal completion commits.
+- Handlers using `TransactionRunner` MUST log failures at ERROR around `execute` with operation context and rethrow. MUST leave stack traces to the global exception handler and MUST NOT claim rollback succeeded.
+- Handlers MUST set successful HTTP responses after `execute` returns. MUST NOT manually commit, roll back, or close transaction connections.
 
-## Handle
+## When to use a transaction
 
-Inject `TransactionFactory`. Do not construct `JdbcTransactionFactory` yourself. `begin()` borrows a pooled connection, turns auto-commit off, and returns a new `Transaction`. `dsl()` is a jOOQ context bound to that connection. `commit()` and `rollback()` call the JDBC methods. `close()` rolls back if you never committed, then returns the connection to the pool.
+Use a transaction when multiple database operations must succeed or fail together, such as updating a user and replacing
+related rows. Keep the primary write and optional related writes in one callback, even if an optional write is skipped.
+Do not add an explicit transaction to a use case that always performs one database operation. Existing user CRUD handlers
+perform single writes and keep their current behavior.
+
+Validate and prepare inputs before starting the transaction. Reads that must participate in the transaction must use
+the supplied context as well. Keep network calls and unrelated work outside the transaction.
+
+## Commit, rollback, and cleanup
+
+`TransactionRunner.execute(...)` delegates to jOOQ's `transactionResult(...)`:
+
+1. jOOQ starts a transaction and the runner supplies its transactional `DSLContext` to the callback.
+2. When the callback returns normally, jOOQ attempts commit.
+3. When an exception escapes the callback, jOOQ attempts rollback.
+4. jOOQ manages cleanup; callers do not call JDBC `commit()`, `rollback()`, or `close()`.
+
+Never swallow exceptions inside the callback. Returning normally after catching a failure can cause jOOQ to attempt
+commit. Catch around `execute(...)` in the handler, log operation context at ERROR, and rethrow the original exception.
+Only set the successful HTTP response after `execute(...)` returns.
+
+Log that the operation failed, not that rollback succeeded. The failure may occur during setup, statement execution,
+commit, or rollback; the catch does not prove rollback completed. `ErrorExceptionHandler` logs the full stack trace and
+returns 500 problem details. The handler log supplies context without duplicating the stack trace. Do not log passwords,
+tokens, or whole request bodies.
+
+## Handler example: two related writes
+
+The following illustrative handler assumes a use case that updates a user's email and role atomically. It is not an
+additional endpoint. Its request, validator, and repository methods belong to that use-case slice. Imports include
+`TransactionRunner`, `Inject`, `Context`, `Handler`, `Logger`, and `LoggerFactory`.
 
 ```java
-public class CreateUserHandler implements Handler
+public final class UpdateUserAccessHandler implements Handler
 {
+    private static final Logger log = LoggerFactory.getLogger(UpdateUserAccessHandler.class);
 
-    private final TransactionFactory transactions;
+    private final UpdateUserAccessValidator validator;
+    private final UpdateUserAccessRepository repository;
+    private final TransactionRunner transactionRunner;
 
     @Inject
-    public CreateUserHandler(TransactionFactory transactions)
+    public UpdateUserAccessHandler(
+        UpdateUserAccessValidator validator,
+        UpdateUserAccessRepository repository,
+        TransactionRunner transactionRunner)
     {
-        this.transactions = transactions;
+        this.validator = validator;
+        this.repository = repository;
+        this.transactionRunner = transactionRunner;
     }
 
     public void handle(Context ctx)
     {
-        var tx = transactions.begin();
-        try {
-            var users = new UsersTable();
-            tx.dsl().insertInto(users).set(users.username, "ada").execute();
-            tx.dsl().update(users).set(users.email, "ada@example.com").where(users.username.eq("ada")).execute();
-            tx.commit();
-        } catch (RuntimeException exception) {
-            tx.rollback();
-            throw exception;
-        } finally {
-            tx.close();
+        var request = ctx.bodyAsClass(UpdateUserAccessRequest.class);
+        request.id = ctx.pathParamAsClass("id", Integer.class).get();
+        validator.validate(request);
+
+        try
+        {
+            transactionRunner.execute(transaction ->
+            {
+                repository.updateEmail(transaction, request.id, request.email);
+                repository.updateRole(transaction, request.id, request.role);
+
+                return null;
+            });
         }
+        catch (RuntimeException exception)
+        {
+            log.error("Failed to update user access in database transaction, id={}", request.id);
+
+            throw exception;
+        }
+
+        ctx.status(204);
     }
 }
 ```
 
-Each `begin()` is a new transaction. A second call does not join the first one.
+In a real use case, prefer one SQL update when it meets the requirement. The two writes above demonstrate the boundary.
+Returning `null` is appropriate when no callback result is needed: `execute` accepts a `Function<DSLContext, T>`.
 
-Order:
+## Handler example: return a result and write optional related data
 
-1. `begin()` - one connection, `autoCommit = false`, jOOQ `DSLContext` on that connection.
-2. Run every statement through `tx.dsl()`.
-3. `commit()` - makes the writes durable.
-4. On any exception, `rollback()` - undoes the writes from step 2, then rethrow.
-5. `finally` - `close()`. If `commit()` never ran, `close()` rolls back before it returns the connection.
-
-Rethrow after rollback. Swallowing the exception would hide a failed write and the API would return 200 or 204 for work that was undone.
-
-`begin()`, `commit()`, and a failed `close()` do not throw checked `SQLException`. A failed `commit()` throws `IllegalStateException`, which the `catch` rolls back.
-
-## Same connection, or it is not one transaction
-
-The injected `DSLContext` takes a new pooled connection per query. Those queries are not part of `tx`.
+For a use case with a parent insert and optional related rows, use one callback. This excerpt assumes injected dependencies
+and a logger as in the first example. The named methods and request fields illustrate a future use case; they do not
+exist in the current CRUD repositories.
 
 ```java
-// Wrong: insert and update use two different connections.
-var tx = transactions.begin();
-dsl.insertInto(users).set(users.username, "ada").execute();
-dsl.update(users).set(users.email, "ada@example.com").where(users.username.eq("ada")).execute();
+public void handle(Context ctx)
+{
+    var request = ctx.bodyAsClass(CreateUserWithPreferencesRequest.class);
+    validator.validate(request);
+
+    Integer userId;
+    try
+    {
+        userId = transactionRunner.execute(transaction ->
+        {
+            var createdId = repository.insertUser(transaction, request.username, request.email);
+            if (request.preferences != null)
+            {
+                repository.insertPreferences(transaction, createdId, request.preferences);
+            }
+
+            return createdId;
+        });
+    }
+    catch (RuntimeException exception)
+    {
+        log.error("Failed to create user with preferences in database transaction");
+
+        throw exception;
+    }
+
+    ctx.header("Location", "/api/users/" + userId);
+    ctx.status(201).json(new CreateUserResponse(userId));
+}
 ```
 
-Existing repositories inject that shared `DSLContext`, so calling them inside the `try` block does not enlist them. Run the statements on `tx.dsl()`, or pass `tx.dsl()` into the repository.
+## Repository participation
 
-## What is rolled back
-
-Only statements on `tx.dsl()`, after `begin()` and before `commit()` or `rollback()`, are undone.
-
-- A statement that already ran on the injected `DSLContext` stays committed.
-- After `commit()`, a later failure cannot undo those rows.
-- A unique-index violation throws from jOOQ. The `catch` rolls back the earlier statements in the same transaction, then the exception handler returns 500.
-
-## Why not `dsl.transaction(...)`
-
-jOOQ's callback commits when the lambda returns and rolls back when it throws. A `try` / `catch` inside the lambda only chooses whether to rethrow. It does not call `commit()` or `rollback()` itself.
+Pass the callback's `transaction` to every participating repository method and use it for every query:
 
 ```java
-dsl.transaction(configuration -> {
-    var tx = configuration.dsl();
-    tx.insertInto(users).set(users.username, "ada").execute();
-    // return = commit, throw = rollback
-});
+public void updateEmail(DSLContext transaction, int userId, String email)
+{
+    var users = new UsersTable();
+    transaction.update(users)
+        .set(users.email, email)
+        .where(users.id.eq(userId))
+        .execute();
+}
 ```
 
-That is the other API on the same jOOQ page. This project does not use it. Inject `TransactionFactory` and keep the `try` / `catch` above.
+Existing repositories use an injected pooled `DSLContext`. Calling those methods inside a callback does not automatically
+enlist them. Add transaction-aware methods when needed; do not simply wrap existing methods that still query through
+the injected context. Do not start a separate transaction on that injected context to extend the current transaction.
+
+A read or response failure after commit cannot undo committed writes. If a read must share the transaction, execute it
+with the callback's context before returning. Transactions also do not automatically prevent lookup-then-insert races:
+use appropriate database constraints, conflict handling, or locks for the use case.
+
+The former `TransactionFactory` / `Transaction` JDBC handle API has been replaced. New code must use `TransactionRunner`
+and let jOOQ manage commit, rollback, and cleanup.

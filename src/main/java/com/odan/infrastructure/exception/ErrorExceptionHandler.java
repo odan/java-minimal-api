@@ -13,12 +13,13 @@ public final class ErrorExceptionHandler
     {
         logger.error("Unhandled exception for request {} {}", ctx.method(), ctx.path(), exception);
         ctx.status(500);
-        ctx.json(new ProblemDetails(
-                "rfc9110#section-15.6.1",
-                "Server error",
-                500,
-                "An unexpected error occurred",
-                ctx.path()));
+        ctx.json(
+                new ProblemDetails(
+                        "rfc9110#section-15.6.1",
+                        "Server error",
+                        500,
+                        "An unexpected error occurred",
+                        ctx.path()));
         ctx.contentType("application/problem+json");
     }
 }

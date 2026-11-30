@@ -50,7 +50,7 @@ mvn --version
 │   └── infrastructure/
 │       ├── exception/
 │       ├── logging/
-│       ├── persistence/                DataSource, Flyway, TransactionFactory
+│       ├── persistence/                DataSource, Flyway, TransactionRunner
 │       ├── security/
 │       └── table/                      UsersTable
 ├── src/main/resources/

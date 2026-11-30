@@ -6,8 +6,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Injector;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
-import com.odan.infrastructure.persistence.JdbcTransactionFactory;
-import com.odan.infrastructure.persistence.TransactionFactory;
+import com.odan.infrastructure.persistence.TransactionRunner;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
@@ -33,7 +32,7 @@ public class AppModule extends AbstractModule
     @Override
     protected void configure()
     {
-        bind(TransactionFactory.class).to(JdbcTransactionFactory.class);
+        bind(TransactionRunner.class);
     }
 
     @Provides
