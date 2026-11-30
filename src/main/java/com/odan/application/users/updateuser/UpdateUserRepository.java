@@ -19,7 +19,7 @@ public final class UpdateUserRepository
         this.passwords = passwords;
     }
 
-    public boolean existsUsername(String username, int exceptId)
+    public boolean existsUsername(String username, long exceptId)
     {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("username");
@@ -29,7 +29,7 @@ public final class UpdateUserRepository
                 dsl.selectOne().from(users).where(users.username.eq(username).and(users.id.ne(exceptId))));
     }
 
-    public void updateUser(int id, UpdateUserRequest request)
+    public void updateUser(long id, UpdateUserRequest request)
     {
         if (request.username == null || request.username.isBlank()) {
             throw new IllegalArgumentException("username");

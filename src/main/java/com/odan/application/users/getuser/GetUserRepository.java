@@ -16,7 +16,7 @@ public final class GetUserRepository
         this.dsl = dsl;
     }
 
-    public GetUserByIdRow getUserById(int id)
+    public GetUserByIdRow getUserById(long id)
     {
         var users = new UsersTable();
         var record = dsl.select(users.id, users.username).from(users).where(users.id.eq(id)).fetchOne();

@@ -29,7 +29,7 @@ public final class DeleteUserHandler implements Handler
 
     @OpenApi(path = "/api/users/{id}", methods = HttpMethod.DELETE, summary = "Delete user", operationId = "deleteUser", tags = {
             "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, pathParams = {
-                    @OpenApiParam(name = "id", type = Integer.class, description = "User id", required = true)}, responses = {
+                    @OpenApiParam(name = "id", type = Long.class, description = "User id", required = true)}, responses = {
                             @OpenApiResponse(status = "204", description = "Deleted"),
                             @OpenApiResponse(status = "400", description = "Non-integer id", content = {
                                     @OpenApiContent(from = ProblemDetail.class)}),
@@ -39,7 +39,7 @@ public final class DeleteUserHandler implements Handler
                     })
     public void handle(Context ctx)
     {
-        int id = ctx.pathParamAsClass("id", Integer.class)
+        var id = ctx.pathParamAsClass("id", Long.class)
                 .required()
                 .get();
 

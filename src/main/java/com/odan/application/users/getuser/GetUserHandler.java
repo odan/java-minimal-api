@@ -24,7 +24,7 @@ public final class GetUserHandler implements Handler
 
     @OpenApi(path = "/api/users/{id}", methods = HttpMethod.GET, summary = "Get user", operationId = "getUser", tags = {
             "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, pathParams = {
-                    @OpenApiParam(name = "id", type = Integer.class, description = "User id", required = true)}, responses = {
+                    @OpenApiParam(name = "id", type = Long.class, description = "User id", required = true)}, responses = {
                             @OpenApiResponse(status = "200", content = {
                                     @OpenApiContent(from = GetUserResponse.class)}),
                             @OpenApiResponse(status = "400", description = "Non-integer id", content = {
@@ -35,7 +35,7 @@ public final class GetUserHandler implements Handler
                     })
     public void handle(Context ctx)
     {
-        int id = ctx.pathParamAsClass("id", Integer.class)
+        var id = ctx.pathParamAsClass("id", Long.class)
                 .required()
                 .get();
 

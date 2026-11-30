@@ -22,7 +22,7 @@ public final class UpdateUserValidator
         this.clock = clock;
     }
 
-    public ValidationResult validate(int id, UpdateUserRequest request)
+    public ValidationResult validate(long id, UpdateUserRequest request)
     {
         var result = new ValidationResult();
 

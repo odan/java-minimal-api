@@ -13,7 +13,7 @@ import org.jooq.impl.TableImpl;
 public final class UsersTable extends TableImpl<Record>
 {
 
-    public final TableField<Record, Integer> id;
+    public final TableField<Record, Long> id;
 
     public final TableField<Record, String> username;
 
@@ -39,7 +39,7 @@ public final class UsersTable extends TableImpl<Record>
     private UsersTable(Name alias, Table<Record> aliased)
     {
         super(alias, null, aliased, null, DSL.comment(""));
-        id = createField(DSL.name("id"), SQLDataType.INTEGER);
+        id = createField(DSL.name("id"), SQLDataType.BIGINT);
         username = createField(DSL.name("username"), SQLDataType.VARCHAR);
         email = createField(DSL.name("email"), SQLDataType.VARCHAR);
         password = createField(DSL.name("password"), SQLDataType.VARCHAR);

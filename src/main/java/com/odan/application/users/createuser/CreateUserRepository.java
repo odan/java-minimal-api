@@ -28,7 +28,7 @@ public final class CreateUserRepository
         return dsl.fetchExists(dsl.selectOne().from(users).where(users.username.eq(username)));
     }
 
-    public int insertUser(CreateUserRequest request)
+    public long insertUser(CreateUserRequest request)
     {
         if (request.username == null || request.username.isBlank()) {
             throw new IllegalArgumentException("username");

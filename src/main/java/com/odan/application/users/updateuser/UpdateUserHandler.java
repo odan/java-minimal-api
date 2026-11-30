@@ -32,7 +32,7 @@ public final class UpdateUserHandler implements Handler
 
     @OpenApi(path = "/api/users/{id}", methods = HttpMethod.PUT, summary = "Update user", description = "Returns 204 even when no row matches.", operationId = "updateUser", tags = {
             "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, pathParams = {
-                    @OpenApiParam(name = "id", type = Integer.class, description = "User id", required = true)}, requestBody = @OpenApiRequestBody(content = {
+                    @OpenApiParam(name = "id", type = Long.class, description = "User id", required = true)}, requestBody = @OpenApiRequestBody(content = {
                             @OpenApiContent(from = UpdateUserRequest.class)}), responses = {
                                     @OpenApiResponse(status = "204", description = "Updated or missing user"),
                                     @OpenApiResponse(status = "400", description = "Invalid body or non-integer id", content = {
@@ -41,7 +41,7 @@ public final class UpdateUserHandler implements Handler
                             })
     public void handle(Context ctx)
     {
-        int id = ctx.pathParamAsClass("id", Integer.class)
+        var id = ctx.pathParamAsClass("id", Long.class)
                 .required()
                 .get();
 
