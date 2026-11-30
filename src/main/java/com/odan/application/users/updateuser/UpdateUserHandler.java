@@ -48,7 +48,7 @@ public class UpdateUserHandler implements Handler
         var request = ctx.bodyAsClass(UpdateUserRequest.class);
         logger.info("Update user {}", id);
 
-        validator.validate(id, request);
+        validator.validate(id, request).throwIfInvalid();
 
         try {
             repository.updateUser(id, request);

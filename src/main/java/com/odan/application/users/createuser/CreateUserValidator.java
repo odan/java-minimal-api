@@ -2,7 +2,7 @@ package com.odan.application.users.createuser;
 
 import com.google.inject.Inject;
 import com.odan.application.util.validation.Emails;
-import com.odan.application.util.validation.ValidationErrors;
+import com.odan.infrastructure.validation.ValidationResult;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,43 +22,44 @@ public final class CreateUserValidator
         this.clock = clock;
     }
 
-    public void validate(CreateUserRequest request)
+    public ValidationResult validate(CreateUserRequest request)
     {
-        var errors = new ValidationErrors();
-        if (missing(request.username)) {
-            errors.add("username", "Username is required.");
-        } else if (request.username.length() < 3 || request.username.length() > 45) {
-            errors.add("username", "Username must be between 3 and 45 characters.");
-        }
-        if (missing(request.email)) {
-            errors.add("email", "E-Mail is required.");
-        } else if (!Emails.isValid(request.email)) {
-            errors.add("email", "E-Mail must be a valid email address.");
-        }
-        if (missing(request.password)) {
-            errors.add("password", "Password is required.");
-        } else if (request.password.length() < 8) {
-            errors.add("password", "Password must be at least 8 characters long.");
-        }
-        if (missing(request.firstName)) {
-            errors.add("firstName", "First name is required.");
-        }
-        if (missing(request.lastName)) {
-            errors.add("lastName", "Last name is required.");
-        }
-        if (missing(request.role)) {
-            errors.add("role", "Role is required.");
-        }
-        errors.throwIfAny();
+        var result = new ValidationResult();
 
-        var username = request.username.strip();
-        if (!username.isBlank() && repository.existsUsername(username)) {
-            errors.add("username", "Username already taken");
-        }
-        if (request.dateOfBirth != null && age(request.dateOfBirth) < 18) {
-            errors.add("dateOfBirth", "Must be over 18 years old");
-        }
-        errors.throwIfAny();
+        result.field("username", request.username)
+                .notNull()
+                .notBlank()
+                .check(
+                        username -> username.length() < 3 || username.length() > 45,
+                        "Username must be between 3 and 45 characters.")
+                .check(username -> repository.existsUsername(username.strip()), "Username already taken");
+
+        result.field("email", request.email)
+                .notNull()
+                .notBlank()
+                .check(email -> !Emails.isValid(email), "E-Mail must be a valid email address.");
+
+        result.field("password", request.password)
+                .notNull()
+                .notBlank()
+                .check(password -> password.length() < 8, "Password must be at least 8 characters long.");
+
+        result.field("firstName", request.firstName)
+                .notNull()
+                .notBlank();
+
+        result.field("lastName", request.lastName)
+                .notNull()
+                .notBlank();
+
+        result.field("role", request.role)
+                .notNull("Role is required.")
+                .notBlank("Role is required.");
+
+        result.field("dateOfBirth", request.dateOfBirth)
+                .check(birthDate -> age(birthDate) < 18, "Must be over 18 years old");
+
+        return result;
     }
 
     private int age(LocalDate birthDate)
@@ -72,8 +73,4 @@ public final class CreateUserValidator
         return years;
     }
 
-    private static boolean missing(String value)
-    {
-        return value == null || value.isEmpty();
-    }
 }

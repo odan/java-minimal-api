@@ -44,7 +44,7 @@ public class CreateUserHandler implements Handler
         var request = ctx.bodyAsClass(CreateUserRequest.class);
         logger.info("Create new user");
 
-        validator.validate(request);
+        validator.validate(request).throwIfInvalid();
 
         try {
             var userId = repository.insertUser(request);
