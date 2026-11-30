@@ -10,6 +10,8 @@ import com.odan.application.users.deleteuser.DeleteUserHandler;
 import com.odan.application.users.findusers.FindUsersHandler;
 import com.odan.application.users.getuser.GetUserHandler;
 import com.odan.application.users.updateuser.UpdateUserHandler;
+import com.odan.infrastructure.exception.InputValidationException;
+import com.odan.infrastructure.exception.InputValidationExceptionHandler;
 import com.odan.infrastructure.exception.HttpResponseExceptionHandler;
 import com.odan.infrastructure.exception.InternalServerErrorHandler;
 import com.odan.infrastructure.exception.JacksonValidationExceptionHandler;
@@ -61,6 +63,7 @@ public final class AppRoutes
 
         routes.exception(JsonProcessingException.class, new JacksonValidationExceptionHandler());
         routes.exception(ValidationException.class, new ValidationExceptionHandler());
+        routes.exception(InputValidationException.class, new InputValidationExceptionHandler());
         routes.exception(NotFoundException.class, new NotFoundExceptionHandler());
         routes.exception(HttpResponseException.class, new HttpResponseExceptionHandler());
         routes.exception(Exception.class, new UnhandledExceptionHandler());

@@ -26,6 +26,7 @@
         <flyway.version>10.22.0</flyway.version>
         <jooq.version>3.20.5</jooq.version>
         <bcrypt.version>0.10.2</bcrypt.version>
+        <fluent.validator.version>1.10.1</fluent.validator.version>
         <testcontainers.version>1.21.4</testcontainers.version>
 
         <!-- Plugins -->
@@ -126,6 +127,12 @@
             <groupId>at.favre.lib</groupId>
             <artifactId>bcrypt</artifactId>
             <version>${bcrypt.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.github.mvallim</groupId>
+            <artifactId>java-fluent-validator</artifactId>
+            <version>${fluent.validator.version}</version>
         </dependency>
 
         <dependency>

@@ -15,7 +15,7 @@ Reference for AI coding agents.
 
 ## Technology
 
-- Javalin, Google Guice, PostgreSQL, HikariCP, jOOQ, SmallRye Config, Handlebars.
+- Javalin, Google Guice, PostgreSQL, HikariCP, jOOQ, SmallRye Config, Handlebars, java-fluent-validator.
 - Azure AD OpenID Connect code flow with Servlet/Jetty `HttpSession`.
 - Alpine.js and Tabler CSS/JS.
 - Build: Maven + Spotless.
@@ -162,7 +162,7 @@ Add a route:
 - POST create/upsert handlers MUST return `201 Created`, including when an existing row is updated.
 - Views MUST use template files via `ctx.render("template.hbs")`; handlers MUST NOT contain HTML strings.
 - Status: `ctx.status(...)` before body
-- Invalid request input MUST use Javalin `ValidationException` -> 400 + `ProblemDetail.errors`. Missing request targets MAY return 404 through a dedicated exception handler mapped to `ProblemDetail`.
+- Invalid field input MUST return 400 + `ProblemDetail.errors` (see Validation). Missing request targets MAY return 404 through a dedicated exception handler mapped to `ProblemDetail`.
 - Non-validation HTTP errors MAY throw Javalin `HttpResponseException` subclasses (`UnauthorizedResponse`, `ServiceUnavailableResponse`, etc.) -> mapped to `ProblemDetail`.
 - Exception- and error-status-to-`ProblemDetail` mapping MUST live in dedicated `infrastructure/exception/` handlers; `AppRoutes` MUST only register them.
 - Handlers MUST NOT use `BadRequestResponse` for input problems.
@@ -172,29 +172,29 @@ Add a route:
 
 ### Handler flow
 
-- Validators MUST be injected, non-static, and called only by handlers. They MUST return `infrastructure.validation.ValidationResult`; handlers MUST call `validator.validate(request).throwIfInvalid()`.
-- Handlers MAY use Javalin typed path/query conversion with `.required().get()` for presence and type validation. `.get()` MUST evaluate validation and throw `ValidationException` on failure.
+- Validators MUST be injected, non-static, and called only by handlers. They MUST extend `br.com.fluentvalidator.AbstractValidator`. Handlers MUST call `validator.validate(...).isInvalidThrow(InputValidationException.class)`.
+- `InputValidationException` MUST extend `br.com.fluentvalidator.exception.ValidationException` and MUST expose a public `(ValidationResult)` constructor. `InputValidationExceptionHandler` MUST map those field errors to the same 400 problem body as Javalin `ValidationException`.
+- Handlers MAY use Javalin typed path/query conversion with `.required().get()` for presence and type validation. `.get()` MUST evaluate validation and throw Javalin `ValidationException` on failure.
 - A validator and Request DTO MAY be omitted for bodyless requests when typed parameter conversion covers all input rules and missing targets return 404. Additional field/business rules MUST use a validator.
-- When using a validator, handlers MUST copy path/query fields onto the typed Request DTO and validate the complete request. Numeric fields SHOULD use typed conversion. Unknown query keys MAY be ignored.
-- Handlers MUST NOT manually parse or validate path/query values, except they MAY convert validated strings after `throwIfInvalid()`.
-- Validators MAY query the database, but MUST report failures through `ValidationResult`. Missing references MUST be field errors; missing request targets MAY return 404 (see HTTP).
+- When using a validator, handlers MUST copy path/query fields onto the validation target and validate the complete request. Path ids MUST NOT be added to the JSON request DTO. Numeric fields SHOULD use typed conversion. Unknown query keys MAY be ignored.
+- Handlers MUST NOT manually parse or validate path/query values, except they MAY convert validated strings after `isInvalidThrow()`.
+- Validators MAY query the database, but MUST report failures as field errors. Missing references MUST be field errors; missing request targets MAY return 404 (see HTTP).
 
 ### Fields and messages
 
-- Each field MUST be declared once with `result.field(name, value)`. Checks MUST run separately in order: required, shape/format, then business rules. Chains MUST stop at the first failure, skip null optional values, and collect errors across independent fields.
-- Required values MUST use `.notNull()`, required strings `.notNull().notBlank()`, and empty collections `.notEmptyCollection()`.
-- Optional strings MUST use `.notBlank()` and allow null. Frontends MUST send null for absent values; backends MUST NOT normalize empty strings to null.
-- `.notBlank()` MUST report `Invalid type` for non-string values instead of throwing a type exception.
-- Generic messages MUST live in `ValidationMessages`. When a validation method provides a default message, callers MUST use the overload without a message argument (e.g. `.notNull()`, `.notBlank()`, `.positive()`). Callers MUST NOT pass default constants explicitly or restate generic messages with a field name (e.g. "Role is required."). Custom message overrides MAY be used only for a concrete requirement that the default does not express.
+- Each field MUST be declared once with `ruleFor(fieldName, extractor)`. Checks MUST run separately in order: required, shape/format, then business rules. Every rule MUST be `.critical()`. Optional checks MUST skip null with `.when(not(nullValue()))`. Independent fields MUST still be validated. Validators MUST NOT call `failFastRule()`.
+- Required strings MUST use `.must(not(stringEmptyOrNull()))` with `ValidationMessages.REQUIRED`.
+- Optional strings MUST allow null. Frontends MUST send null for absent values; backends MUST NOT normalize empty strings to null. A present optional string MUST reject blank values.
+- Positive ids MUST use `greaterThan(0L)` with `ValidationMessages.MUST_BE_POSITIVE_NUMBER`.
+- Generic messages MUST live in `ValidationMessages`. Callers MUST NOT restate generic messages with a field name (e.g. "Role is required."). Custom message overrides MAY be used only for a concrete requirement that the default does not express.
 - Domain/field-specific messages MUST be literals in validators, not constants in `ValidationMessages`. Shared string patterns SHOULD live in `ValidationPatterns`.
 - Fixed codelists MUST expose allowed names from their type class and validate membership after required checks.
-- Predicates MUST use explicit lambdas, not method references.
+- Predicates MUST use library predicates or explicit lambdas, not method references. Email checks MUST use `EmailPredicate.isValid()`. Age checks MUST use `DatePredicate.age(birthDate, clock)` and the injected `Clock`.
 
 ### Collections
 
-- Collections MUST use `result.collection(name, values).each(...)` for element checks. Object elements MUST use `element.field(property, item -> item.property)`; scalar elements MAY use `element.check(...)`.
-- Element errors MUST use indexed paths such as `items[2].quantity`. Validation MUST continue across elements but stop after the first dependent failure per element.
-- Collection-wide checks MUST run only after collection and element validation succeeds, and MUST report errors on the collection field.
+- Collections MUST use `ruleForEach`. Element errors MUST use indexed paths such as `items[2].quantity`. Validation MUST continue across elements but stop after the first dependent failure per element.
+- Collection-wide checks MUST run only after element validation succeeds, and MUST report errors on the collection field.
 
 ### Frontend errors
 

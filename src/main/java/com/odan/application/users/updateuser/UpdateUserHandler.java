@@ -1,6 +1,7 @@
 package com.odan.application.users.updateuser;
 
 import com.google.inject.Inject;
+import com.odan.infrastructure.exception.InputValidationException;
 import com.odan.infrastructure.exception.ProblemDetail;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
@@ -44,7 +45,7 @@ public final class UpdateUserHandler implements Handler
         var request = ctx.bodyAsClass(UpdateUserRequest.class);
         logger.info("Update user {}", id);
 
-        validator.validate(id, request).throwIfInvalid();
+        validator.validate(id, request).isInvalidThrow(InputValidationException.class);
 
         try {
             repository.updateUser(id, request);

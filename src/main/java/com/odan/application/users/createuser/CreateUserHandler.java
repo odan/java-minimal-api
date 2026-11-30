@@ -1,6 +1,7 @@
 package com.odan.application.users.createuser;
 
 import com.google.inject.Inject;
+import com.odan.infrastructure.exception.InputValidationException;
 import com.odan.infrastructure.exception.ProblemDetail;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
@@ -39,7 +40,7 @@ public final class CreateUserHandler implements Handler
         var request = ctx.bodyAsClass(CreateUserRequest.class);
         logger.info("Create new user");
 
-        validator.validate(request).throwIfInvalid();
+        validator.validate(request).isInvalidThrow(InputValidationException.class);
 
         try {
             var userId = repository.insertUser(request);

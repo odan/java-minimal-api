@@ -84,10 +84,10 @@ class CreateUserHttpTest
                 .body("type", equalTo("about:blank"))
                 .body("title", equalTo("Bad Request"))
                 .body("status", equalTo(400))
-                .body("errors.email", hasItem("E-Mail is required."))
-                .body("errors.password", hasItem("Password is required."))
-                .body("errors.firstName", hasItem("First name is required."))
-                .body("errors.lastName", hasItem("Last name is required."))
+                .body("errors.email", hasItem("Required"))
+                .body("errors.password", hasItem("Required"))
+                .body("errors.firstName", hasItem("Required"))
+                .body("errors.lastName", hasItem("Required"))
                 .body("errors.size()", equalTo(4));
     }
 

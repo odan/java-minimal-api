@@ -1,14 +1,19 @@
 package com.odan.application.users.createuser;
 
-import com.google.inject.Inject;
-import com.odan.infrastructure.validation.Emails;
-import com.odan.infrastructure.validation.ValidationResult;
-import java.time.Clock;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import static br.com.fluentvalidator.predicate.LogicalPredicate.not;
+import static br.com.fluentvalidator.predicate.ObjectPredicate.nullValue;
+import static br.com.fluentvalidator.predicate.StringPredicate.stringEmptyOrNull;
+import static br.com.fluentvalidator.predicate.StringPredicate.stringSizeBetween;
+import static br.com.fluentvalidator.predicate.StringPredicate.stringSizeGreaterThanOrEqual;
+import static com.odan.infrastructure.validation.ValidationMessages.REQUIRED;
 
-public final class CreateUserValidator
+import br.com.fluentvalidator.AbstractValidator;
+import com.google.inject.Inject;
+import com.odan.infrastructure.validation.DatePredicate;
+import com.odan.infrastructure.validation.EmailPredicate;
+import java.time.Clock;
+
+public final class CreateUserValidator extends AbstractValidator<CreateUserRequest>
 {
 
     private final CreateUserRepository repository;
@@ -22,55 +27,56 @@ public final class CreateUserValidator
         this.clock = clock;
     }
 
-    public ValidationResult validate(CreateUserRequest request)
+    @Override
+    public void rules()
     {
-        var result = new ValidationResult();
+        ruleFor("username", request -> request.username)
+                .must(not(stringEmptyOrNull()))
+                .withMessage(REQUIRED)
+                .critical()
+                .must(stringSizeBetween(3, 45))
+                .withMessage("Username must be between 3 and 45 characters.")
+                .critical()
+                .must(username -> !repository.existsUsername(username.strip()))
+                .withMessage("Username already taken")
+                .critical();
 
-        result.field("username", request.username)
-                .notNull()
-                .notBlank()
-                .check(
-                        username -> username.length() < 3 || username.length() > 45,
-                        "Username must be between 3 and 45 characters.")
-                .check(username -> repository.existsUsername(username.strip()), "Username already taken");
+        ruleFor("email", request -> request.email)
+                .must(not(stringEmptyOrNull()))
+                .withMessage(REQUIRED)
+                .critical()
+                .must(EmailPredicate.isValid())
+                .withMessage("E-Mail must be a valid email address.")
+                .critical();
 
-        result.field("email", request.email)
-                .notNull()
-                .notBlank()
-                .check(email -> !Emails.isValid(email), "E-Mail must be a valid email address.");
+        ruleFor("password", request -> request.password)
+                .must(not(stringEmptyOrNull()))
+                .withMessage(REQUIRED)
+                .critical()
+                .must(stringSizeGreaterThanOrEqual(8))
+                .withMessage("Password must be at least 8 characters long.")
+                .critical();
 
-        result.field("password", request.password)
-                .notNull()
-                .notBlank()
-                .check(password -> password.length() < 8, "Password must be at least 8 characters long.");
+        ruleFor("firstName", request -> request.firstName)
+                .must(not(stringEmptyOrNull()))
+                .withMessage(REQUIRED)
+                .critical();
 
-        result.field("firstName", request.firstName)
-                .notNull()
-                .notBlank();
+        ruleFor("lastName", request -> request.lastName)
+                .must(not(stringEmptyOrNull()))
+                .withMessage(REQUIRED)
+                .critical();
 
-        result.field("lastName", request.lastName)
-                .notNull()
-                .notBlank();
+        ruleFor("role", request -> request.role)
+                .must(not(stringEmptyOrNull()))
+                .withMessage(REQUIRED)
+                .critical();
 
-        result.field("role", request.role)
-                .notNull()
-                .notBlank();
-
-        result.field("dateOfBirth", request.dateOfBirth)
-                .check(birthDate -> age(birthDate) < 18, "Must be over 18 years old");
-
-        return result;
-    }
-
-    private int age(LocalDate birthDate)
-    {
-        var today = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
-        var birth = birthDate.atStartOfDay();
-        var years = today.getYear() - birth.getYear();
-        if (birth.plusYears(years).isAfter(today)) {
-            years--;
-        }
-        return years;
+        ruleFor("dateOfBirth", request -> request.dateOfBirth)
+                .must(birthDate -> DatePredicate.age(birthDate, clock) >= 18)
+                .when(not(nullValue()))
+                .withMessage("Must be over 18 years old")
+                .critical();
     }
 
 }
