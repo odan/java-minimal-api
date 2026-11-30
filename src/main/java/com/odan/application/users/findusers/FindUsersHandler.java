@@ -32,9 +32,15 @@ public final class FindUsersHandler implements Handler
         var items = new ArrayList<FindUsersItem>();
 
         for (var row : repository.findUsers()) {
-            items.add(new FindUsersItem(row.id, row.username, row.email));
+            var item = new FindUsersItem();
+            item.id = row.id;
+            item.username = row.username;
+            item.email = row.email;
+            items.add(item);
         }
 
-        ctx.json(new FindUsersResponse(items));
+        var response = new FindUsersResponse();
+        response.users = items;
+        ctx.json(response);
     }
 }

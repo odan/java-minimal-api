@@ -41,6 +41,9 @@ public final class GetUserHandler implements Handler
 
         var user = repository.getUserById(id);
 
-        ctx.json(new GetUserResponse(user.id, user.username));
+        var response = new GetUserResponse();
+        response.userId = user.id;
+        response.userName = user.username;
+        ctx.json(response);
     }
 }

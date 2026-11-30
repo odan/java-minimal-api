@@ -1,4 +1,9 @@
 package com.odan.application.users.createuser;
 
-public record CreateUserResponse(long userId) {
+import io.javalin.openapi.OpenApiByFields;
+
+@OpenApiByFields
+public final class CreateUserResponse
+{
+    public long userId;
 }

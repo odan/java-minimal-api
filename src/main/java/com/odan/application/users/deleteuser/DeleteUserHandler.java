@@ -1,7 +1,6 @@
 package com.odan.application.users.deleteuser;
 
 import com.google.inject.Inject;
-import com.odan.infrastructure.exception.NotFoundException;
 import com.odan.infrastructure.exception.ProblemDetail;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
@@ -50,8 +49,6 @@ public final class DeleteUserHandler implements Handler
             logger.info("User deleted. User-ID: {}", id);
 
             ctx.status(204);
-        } catch (NotFoundException exception) {
-            throw exception;
         } catch (RuntimeException exception) {
             logger.error("Failed to delete user", exception);
             throw exception;

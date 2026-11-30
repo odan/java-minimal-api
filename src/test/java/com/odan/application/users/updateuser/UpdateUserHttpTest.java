@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.odan.infrastructure.security.PasswordHasher;
@@ -42,7 +43,7 @@ class UpdateUserHttpTest
                         }
                         """)
                 .when()
-                .put("/api/users/1")
+                .patch("/api/users/1")
                 .then()
                 .statusCode(204);
 
@@ -66,7 +67,7 @@ class UpdateUserHttpTest
                         }
                         """)
                 .when()
-                .put("/api/users/99")
+                .patch("/api/users/99")
                 .then()
                 .statusCode(204);
     }
@@ -85,7 +86,7 @@ class UpdateUserHttpTest
                         }
                         """)
                 .when()
-                .put("/api/users/1")
+                .patch("/api/users/1")
                 .then()
                 .statusCode(400)
                 .body("errors.username", hasItem("Username already taken"));
@@ -96,7 +97,7 @@ class UpdateUserHttpTest
     {
         ApiClient.api()
                 .when()
-                .put("/api/users/abc")
+                .patch("/api/users/abc")
                 .then()
                 .statusCode(400)
                 .body("type", equalTo("about:blank"))
@@ -125,7 +126,7 @@ class UpdateUserHttpTest
                         }
                         """)
                 .when()
-                .put("/api/users/1")
+                .patch("/api/users/1")
                 .then()
                 .statusCode(204);
 
@@ -161,7 +162,7 @@ class UpdateUserHttpTest
                         }
                         """)
                 .when()
-                .put("/api/users/1")
+                .patch("/api/users/1")
                 .then()
                 .statusCode(204);
 
@@ -175,13 +176,14 @@ class UpdateUserHttpTest
                         }
                         """)
                 .when()
-                .put("/api/users/1")
+                .patch("/api/users/1")
                 .then()
                 .statusCode(204);
 
         var after = TestDatabase.user("maxwell");
         assertNotNull(before);
         assertNotNull(after);
+        assertEquals(before.email(), after.email());
         assertEquals(before.password(), after.password());
         assertEquals(before.firstName(), after.firstName());
         assertEquals(before.lastName(), after.lastName());
@@ -206,13 +208,66 @@ class UpdateUserHttpTest
                         }
                         """)
                 .when()
-                .put("/api/users/1")
+                .patch("/api/users/1")
                 .then()
                 .statusCode(400)
                 .body("errors.password", hasItem("Password must be at least 8 characters long."))
-                .body("errors.firstName", hasItem("First name is required."))
-                .body("errors.lastName", hasItem("Last name is required."))
-                .body("errors.role", hasItem("Role is required."));
+                .body("errors.firstName", hasItem("Required"))
+                .body("errors.lastName", hasItem("Required"))
+                .body("errors.role", hasItem("Required"));
+    }
+
+    @Test
+    void shouldUpdateEmailWithoutUsername()
+    {
+        TestDatabase.insertUser("max", "max@example.com");
+
+        ApiClient.api().contentType(ContentType.JSON)
+                .body("{\"email\":\"new@example.com\"}")
+                .when().patch("/api/users/1")
+                .then().statusCode(204);
+
+        assertEquals("new@example.com", TestDatabase.user("max").email());
+    }
+
+    @Test
+    void shouldClearExplicitlyNullOptionalFields()
+    {
+        TestDatabase.insertUser("max", "max@example.com");
+
+        ApiClient.api().contentType(ContentType.JSON)
+                .body("""
+                        {"email":"max@example.com","firstName":"Max","lastName":"Payne",
+                         "dateOfBirth":"1982-03-28","role":"Admin"}
+                        """)
+                .when().patch("/api/users/1")
+                .then().statusCode(204);
+
+        ApiClient.api().contentType(ContentType.JSON)
+                .body("{\"email\":null,\"firstName\":null,\"lastName\":null,\"dateOfBirth\":null,\"role\":null}")
+                .when().patch("/api/users/1")
+                .then().statusCode(204);
+
+        var stored = TestDatabase.user("max");
+        assertNotNull(stored);
+        assertNull(stored.email());
+        assertNull(stored.firstName());
+        assertNull(stored.lastName());
+        assertNull(stored.dateOfBirth());
+        assertNull(stored.role());
+    }
+
+    @Test
+    void shouldAcceptEmptyPatchWithoutChangingUser()
+    {
+        TestDatabase.insertUser("max", "max@example.com");
+        var before = TestDatabase.user("max");
+
+        ApiClient.api().contentType(ContentType.JSON).body("{}")
+                .when().patch("/api/users/1")
+                .then().statusCode(204);
+
+        assertEquals(before, TestDatabase.user("max"));
     }
 
     @Test
@@ -230,7 +285,7 @@ class UpdateUserHttpTest
                         }
                         """)
                 .when()
-                .put("/api/users/1")
+                .patch("/api/users/1")
                 .then()
                 .statusCode(400)
                 .body("errors.dateOfBirth", hasItem("Must be over 18 years old"));

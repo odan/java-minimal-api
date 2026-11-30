@@ -1,8 +1,18 @@
 package com.odan.application.users.findusers;
 
+import io.javalin.openapi.OpenApiByFields;
 import java.util.List;
 
-public record FindUsersResponse(List<FindUsersItem> users) {
-    public record FindUsersItem(long id, String username, String email) {
+@OpenApiByFields
+public final class FindUsersResponse
+{
+    public List<FindUsersItem> users;
+
+    @OpenApiByFields
+    public static final class FindUsersItem
+    {
+        public long id;
+        public String username;
+        public String email;
     }
 }

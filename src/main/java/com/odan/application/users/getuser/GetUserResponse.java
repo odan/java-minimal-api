@@ -1,4 +1,10 @@
 package com.odan.application.users.getuser;
 
-public record GetUserResponse(long userId, String userName) {
+import io.javalin.openapi.OpenApiByFields;
+
+@OpenApiByFields
+public final class GetUserResponse
+{
+    public long userId;
+    public String userName;
 }

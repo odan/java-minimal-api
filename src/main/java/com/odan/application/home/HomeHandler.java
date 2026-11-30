@@ -31,9 +31,11 @@ public final class HomeHandler implements Handler
     public void handle(Context ctx)
     {
         logger.info("Home action");
-        ctx.json(new HomeResponse(config.appName(), config.appVersion(), "/health", "/openapi"));
-    }
-
-    public record HomeResponse(String name, String version, String health, String openapi) {
+        var response = new HomeResponse();
+        response.name = config.appName();
+        response.version = config.appVersion();
+        response.health = "/health";
+        response.openapi = "/openapi";
+        ctx.json(response);
     }
 }

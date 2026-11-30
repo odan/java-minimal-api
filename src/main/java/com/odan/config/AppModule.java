@@ -20,6 +20,7 @@ import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
+import org.openapitools.jackson.nullable.JsonNullableModule;
 import org.slf4j.LoggerFactory;
 
 public class AppModule extends AbstractModule
@@ -95,6 +96,7 @@ public class AppModule extends AbstractModule
                     })));
             config.registerPlugin(new SwaggerPlugin(swagger -> swagger.withTitle("Minimal API")));
             config.jsonMapper(new JavalinJackson().updateMapper(mapper -> {
+                mapper.registerModule(new JsonNullableModule());
                 mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
                 mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
             }));

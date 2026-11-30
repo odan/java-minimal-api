@@ -130,7 +130,9 @@ public void handle(Context ctx)
     }
 
     ctx.header("Location", "/api/users/" + userId);
-    ctx.status(201).json(new CreateUserResponse(userId));
+    var response = new CreateUserResponse();
+    response.userId = userId;
+    ctx.status(201).json(response);
 }
 ```
 

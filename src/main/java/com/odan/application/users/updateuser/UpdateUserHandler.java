@@ -30,7 +30,7 @@ public final class UpdateUserHandler implements Handler
         this.repository = repository;
     }
 
-    @OpenApi(path = "/api/users/{id}", methods = HttpMethod.PUT, summary = "Update user", description = "Returns 204 even when no row matches.", operationId = "updateUser", tags = {
+    @OpenApi(path = "/api/users/{id}", methods = HttpMethod.PATCH, summary = "Update user", description = "Returns 204 even when no row matches.", operationId = "updateUser", tags = {
             "Users"}, security = {@OpenApiSecurity(name = "ApiKey")}, pathParams = {
                     @OpenApiParam(name = "id", type = Long.class, description = "User id", required = true)}, requestBody = @OpenApiRequestBody(content = {
                             @OpenApiContent(from = UpdateUserRequest.class)}), responses = {

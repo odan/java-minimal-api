@@ -3,54 +3,60 @@ package com.odan.application.users.updateuser;
 import com.google.inject.Inject;
 import com.odan.infrastructure.security.PasswordHasher;
 import com.odan.infrastructure.table.UsersTable;
+import java.util.LinkedHashMap;
 import org.jooq.DSLContext;
+import org.jooq.Field;
 
 public final class UpdateUserRepository
 {
-
-    private final DSLContext dsl;
+    private final DSLContext database;
 
     private final PasswordHasher passwords;
 
     @Inject
-    public UpdateUserRepository(DSLContext dsl, PasswordHasher passwords)
+    public UpdateUserRepository(DSLContext database, PasswordHasher passwords)
     {
-        this.dsl = dsl;
+        this.database = database;
         this.passwords = passwords;
     }
 
     public boolean existsUsername(String username, long exceptId)
     {
-        if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("username");
-        }
         var users = new UsersTable();
-        return dsl.fetchExists(
-                dsl.selectOne().from(users).where(users.username.eq(username).and(users.id.ne(exceptId))));
+
+        return database.fetchExists(
+                database.selectOne().from(users).where(users.username.eq(username).and(users.id.ne(exceptId))));
     }
 
     public void updateUser(long id, UpdateUserRequest request)
     {
-        if (request.username == null || request.username.isBlank()) {
-            throw new IllegalArgumentException("username");
-        }
         var users = new UsersTable();
-        var update = dsl.update(users).set(users.username, request.username).set(users.email, request.email);
-        if (request.password != null) {
-            update = update.set(users.password, passwords.hash(request.password));
+        var assignments = new LinkedHashMap<Field<?>, Object>();
+        if (request.username.isPresent()) {
+            assignments.put(users.username, request.username.get());
         }
-        if (request.firstName != null) {
-            update = update.set(users.firstName, request.firstName);
+        if (request.email.isPresent()) {
+            assignments.put(users.email, request.email.get());
         }
-        if (request.lastName != null) {
-            update = update.set(users.lastName, request.lastName);
+        if (request.password.isPresent()) {
+            assignments.put(users.password, passwords.hash(request.password.get()));
         }
-        if (request.dateOfBirth != null) {
-            update = update.set(users.dateOfBirth, request.dateOfBirth);
+        if (request.firstName.isPresent()) {
+            assignments.put(users.firstName, request.firstName.get());
         }
-        if (request.role != null) {
-            update = update.set(users.role, request.role);
+        if (request.lastName.isPresent()) {
+            assignments.put(users.lastName, request.lastName.get());
         }
-        update.where(users.id.eq(id)).execute();
+        if (request.dateOfBirth.isPresent()) {
+            assignments.put(users.dateOfBirth, request.dateOfBirth.get());
+        }
+        if (request.role.isPresent()) {
+            assignments.put(users.role, request.role.get());
+        }
+        if (assignments.isEmpty()) {
+            return;
+        }
+
+        database.update(users).set(assignments).where(users.id.eq(id)).execute();
     }
 }

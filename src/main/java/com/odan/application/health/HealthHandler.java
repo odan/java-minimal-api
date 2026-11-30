@@ -29,9 +29,8 @@ public final class HealthHandler implements Handler
     public void handle(Context ctx)
     {
         repository.checkConnection();
-        ctx.json(new HealthResponse("UP"));
-    }
-
-    public record HealthResponse(String status) {
+        var response = new HealthResponse();
+        response.status = "UP";
+        ctx.json(response);
     }
 }

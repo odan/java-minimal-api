@@ -3,7 +3,6 @@ package com.odan.application.health;
 import static io.restassured.RestAssured.get;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.odan.application.health.HealthHandler.HealthResponse;
 import com.odan.testing.HttpTestExtension;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +16,6 @@ class HealthHandlerHttpTest
     {
         var response = get("/health").then().statusCode(200).extract().as(HealthResponse.class);
 
-        assertEquals("UP", response.status());
+        assertEquals("UP", response.status);
     }
 }

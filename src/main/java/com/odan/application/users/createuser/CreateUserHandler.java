@@ -51,7 +51,9 @@ public final class CreateUserHandler implements Handler
             logger.info("User created. User-ID: {}", userId);
 
             ctx.header("Location", "/api/users/" + userId);
-            ctx.status(201).json(new CreateUserResponse(userId));
+            var response = new CreateUserResponse();
+            response.userId = userId;
+            ctx.status(201).json(response);
         } catch (RuntimeException exception) {
             logger.error("Failed to create user", exception);
             throw exception;

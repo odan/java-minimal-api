@@ -1,59 +1,17 @@
 package com.odan.application.users.updateuser;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.odan.application.users.createuser.FlexibleDateDeserializer;
+import io.javalin.openapi.OpenApiByFields;
 import java.time.LocalDate;
+import org.openapitools.jackson.nullable.JsonNullable;
 
+@OpenApiByFields
 public final class UpdateUserRequest
 {
-
-    public String username;
-
-    public String email;
-
-    public String password;
-
-    public String firstName;
-
-    public String lastName;
-
-    @JsonDeserialize(using = FlexibleDateDeserializer.class)
-    public LocalDate dateOfBirth;
-
-    public String role;
-
-    public String getUsername()
-    {
-        return username;
-    }
-
-    public String getEmail()
-    {
-        return email;
-    }
-
-    public String getPassword()
-    {
-        return password;
-    }
-
-    public String getFirstName()
-    {
-        return firstName;
-    }
-
-    public String getLastName()
-    {
-        return lastName;
-    }
-
-    public LocalDate getDateOfBirth()
-    {
-        return dateOfBirth;
-    }
-
-    public String getRole()
-    {
-        return role;
-    }
+    public JsonNullable<String> username = JsonNullable.undefined();
+    public JsonNullable<String> email = JsonNullable.undefined();
+    public JsonNullable<String> password = JsonNullable.undefined();
+    public JsonNullable<String> firstName = JsonNullable.undefined();
+    public JsonNullable<String> lastName = JsonNullable.undefined();
+    public JsonNullable<LocalDate> dateOfBirth = JsonNullable.undefined();
+    public JsonNullable<String> role = JsonNullable.undefined();
 }

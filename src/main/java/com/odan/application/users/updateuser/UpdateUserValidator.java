@@ -2,6 +2,7 @@ package com.odan.application.users.updateuser;
 
 import com.google.inject.Inject;
 import com.odan.application.util.validation.Emails;
+import com.odan.infrastructure.validation.ValidationMessages;
 import com.odan.infrastructure.validation.ValidationResult;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -26,34 +27,39 @@ public final class UpdateUserValidator
     {
         var result = new ValidationResult();
 
-        result.field("id", id).notNull().positive();
+        result.field("id", id).positive(ValidationMessages.MUST_BE_POSITIVE_INTEGER);
 
-        result.field("username", request.username)
-                .notNull()
-                .notBlank()
-                .check(
-                        username -> username.length() < 3 || username.length() > 45,
-                        "Username must be between 3 and 45 characters.")
-                .check(username -> repository.existsUsername(username.strip(), id), "Username already taken");
+        if (request.username.isPresent()) {
+            result.field("username", request.username.orElse(null))
+                    .notNull()
+                    .notBlank()
+                    .check(
+                            username -> username.length() < 3 || username.length() > 45,
+                            "Username must be between 3 and 45 characters.")
+                    .check(username -> repository.existsUsername(username, id), "Username already taken");
+        }
 
-        result.field("email", request.email)
+        result.field("email", request.email.orElse(null))
                 .notBlank()
                 .check(email -> !Emails.isValid(email), "E-Mail must be a valid email address.");
 
-        result.field("password", request.password)
-                .notBlank()
-                .check(password -> password.length() < 8, "Password must be at least 8 characters long.");
+        if (request.password.isPresent()) {
+            result.field("password", request.password.orElse(null))
+                    .notNull()
+                    .notBlank()
+                    .check(password -> password.length() < 8, "Password must be at least 8 characters long.");
+        }
 
-        result.field("firstName", request.firstName)
+        result.field("firstName", request.firstName.orElse(null))
                 .notBlank();
 
-        result.field("lastName", request.lastName)
+        result.field("lastName", request.lastName.orElse(null))
                 .notBlank();
 
-        result.field("role", request.role)
+        result.field("role", request.role.orElse(null))
                 .notBlank();
 
-        result.field("dateOfBirth", request.dateOfBirth)
+        result.field("dateOfBirth", request.dateOfBirth.orElse(null))
                 .check(birthDate -> age(birthDate) < 18, "Must be over 18 years old");
 
         return result;

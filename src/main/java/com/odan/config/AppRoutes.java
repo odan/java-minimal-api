@@ -56,7 +56,7 @@ public final class AppRoutes
         routes.get("/api/users", of(FindUsersHandler.class));
         routes.get("/api/users/{id}", of(GetUserHandler.class));
         routes.post("/api/users", of(CreateUserHandler.class));
-        routes.put("/api/users/{id}", of(UpdateUserHandler.class));
+        routes.patch("/api/users/{id}", of(UpdateUserHandler.class));
         routes.delete("/api/users/{id}", of(DeleteUserHandler.class));
 
         routes.exception(JsonProcessingException.class, new JacksonValidationExceptionHandler());
