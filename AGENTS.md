@@ -62,8 +62,8 @@ HTTP adapter and use case owner. MUST implement `io.javalin.http.Handler`.
 
 Flow: assemble request -> validate -> [map request to domain] -> business logic -> [map response].
 
-- Handlers MUST NOT perform input validation (null body, field rules, path/query IDs, existence, uniqueness, in-use).
-- Every API handler with body, path, or query input (including delete) MUST use an injected validator.
+- Handlers MUST NOT perform manual input validation (null body, field rules, path/query IDs, referenced-entity existence, uniqueness, in-use). Javalin typed parameter validation MAY be used as specified under Validation. Request-target existence checks MAY occur outside validators when returning 404.
+- Every API handler with body, path, or query input (including delete) MUST use an injected validator unless the typed-parameter-only exception under Validation applies.
 - Validator classes MUST be called from handler only, never from repository.
 - If a validator needs external dependencies (e.g. database), it MUST NOT be static and MUST be injected into the handler.
 - `Handler.handle` MUST NOT use `@Override`.
@@ -162,7 +162,7 @@ Add a route:
 - POST create/upsert handlers MUST return `201 Created`, including when an existing row is updated.
 - Views MUST use template files via `ctx.render("template.hbs")`; handlers MUST NOT contain HTML strings.
 - Status: `ctx.status(...)` before body
-- Input and not-found failures for request targets MUST use Javalin `ValidationException` -> 400 + `ProblemDetail.errors`.
+- Invalid request input MUST use Javalin `ValidationException` -> 400 + `ProblemDetail.errors`. Missing request targets MAY return 404 through a dedicated exception handler mapped to `ProblemDetail`.
 - Non-validation HTTP errors MAY throw Javalin `HttpResponseException` subclasses (`UnauthorizedResponse`, `ServiceUnavailableResponse`, etc.) -> mapped to `ProblemDetail`.
 - Exception- and error-status-to-`ProblemDetail` mapping MUST live in dedicated `infrastructure/exception/` handlers; `AppRoutes` MUST only register them.
 - Handlers MUST NOT use `BadRequestResponse` for input problems.
@@ -170,47 +170,45 @@ Add a route:
 
 ## Validation
 
-- Validators MUST return `infrastructure.validation.ValidationResult`.
-- Handlers MUST call `validator.validate(request).throwIfInvalid()`.
-- Handlers MUST copy path/query params onto the request. Unknown query keys MAY be ignored.
-- Numeric path/query fields SHOULD use typed DTO fields and Javalin typed parameter conversion. Handlers MUST NOT manually parse or validate path/query values.
-- Validators MUST validate the complete request object (body + path/query fields).
-- After `throwIfInvalid`, handlers MAY convert validated strings to numbers without error handling.
-- Shared string validation patterns SHOULD live in `infrastructure.validation.ValidationPatterns`.
-- Shared generic messages MUST live in `ValidationMessages`.
-- Required fields MUST use `ValidationMessages.REQUIRED` by default. Field-specific required messages MAY be passed to `.notNull(message)`, `.notBlank(message)`, or `.notEmptyCollection(message)`. Not-found for the request target MUST use `ValidationMessages.NOT_FOUND`. Positive integer shape MUST use `ValidationMessages.MUST_BE_POSITIVE_INTEGER`.
-- Domain- or field-specific messages MUST be string literals in the validator. MUST NOT add those strings as constants on `ValidationMessages`.
-- Required null values MUST fail with `ValidationMessages.REQUIRED` through `.notNull()`. Empty collections MUST fail through `.notEmptyCollection()`.
-- Required strings MUST start with `.notNull().notBlank()` so null, empty, and whitespace-only values fail with `ValidationMessages.REQUIRED`.
-- Present-optional strings MUST use `.notBlank()` so whitespace-only values fail with `ValidationMessages.REQUIRED`; absent null values MUST remain valid. The frontend MUST send `null` instead of `""` for absent optional values. Do not normalize empty strings to null in the backend.
-- `.notBlank()` MUST return an `Invalid type` field error for non-string values; it MUST NOT throw a type exception.
-- Fixed string codelists MUST expose their allowed names from the type class and validate membership after the required check.
-- Each field MUST use separate validation steps: first required (null/blank/empty), then shape/format, then domain/business checks (known value, exists, unique, in-use). MUST NOT combine required and detailed checks into one predicate or one message.
-- Validators MUST collect errors across all independent fields and return only the first failed dependent check for each field.
-- Validators MUST declare each field once with `result.field("fieldName", value)` and chain dependent checks with `.check(...)` in validation order.
-- Collection fields MUST use `result.collection("fieldName", values)` and `.each(...)` for element-level checks.
-- Element errors MUST use indexed paths (`items[2]` or `items[2].quantity`). Validation MUST continue across elements but stop after the first failed check for each element.
-- Object elements MUST declare nested fields with `element.field("property", item -> item.property)`; scalar elements MAY use `element.check(...)` directly.
-- Collection-wide checks MUST run only when collection and element validation succeeded; their errors MUST use the collection field name.
-- A field chain MUST stop after its first failure. Checks on a null optional value MUST be skipped.
-- Validator predicates MUST use explicit lambdas; MUST NOT use method-reference syntax.
-- Validators MUST be called from handler only, never from repository.
-- Validators MUST be injected into handlers and MUST NOT expose static methods.
-- Validators MAY query the database (exists, unique, in-use) and MUST express failures as field errors through `ValidationResult` only.
-- Not-found for the request target MUST be a validator field error with `ValidationMessages.NOT_FOUND` (not `NotFoundResponse`).
-- Input validation errors MUST appear in `ProblemDetail.errors` field.
-- Frontend forms MUST set top alert text from `ProblemDetail.detail` only (not joined field messages).
-- Frontend forms MUST assign `fieldErrors = ProblemDetail.errors` (same `Map<field, string[]>` shape) and show `fieldErrors[field][0]` under the matching input with invalid state. Indexed paths MUST map to the matching repeated input.
-- Frontend forms MUST NOT run client-side required/format pre-checks before submit; server validators own input rules.
-- Handlers MUST use typed Request DTOs - `ctx.bodyAsClass(Map.class)` is forbidden.
+### Handler flow
+
+- Validators MUST be injected, non-static, and called only by handlers. They MUST return `infrastructure.validation.ValidationResult`; handlers MUST call `validator.validate(request).throwIfInvalid()`.
+- Handlers MAY use Javalin typed path/query conversion with `.required().get()` for presence and type validation. `.get()` MUST evaluate validation and throw `ValidationException` on failure.
+- A validator and Request DTO MAY be omitted for bodyless requests when typed parameter conversion covers all input rules and missing targets return 404. Additional field/business rules MUST use a validator.
+- When using a validator, handlers MUST copy path/query fields onto the typed Request DTO and validate the complete request. Numeric fields SHOULD use typed conversion. Unknown query keys MAY be ignored.
+- Handlers MUST NOT manually parse or validate path/query values, except they MAY convert validated strings after `throwIfInvalid()`.
+- Validators MAY query the database, but MUST report failures through `ValidationResult`. Missing references MUST be field errors; missing request targets MAY return 404 (see HTTP).
+
+### Fields and messages
+
+- Each field MUST be declared once with `result.field(name, value)`. Checks MUST run separately in order: required, shape/format, then business rules. Chains MUST stop at the first failure, skip null optional values, and collect errors across independent fields.
+- Required values MUST use `.notNull()`, required strings `.notNull().notBlank()`, and empty collections `.notEmptyCollection()`.
+- Optional strings MUST use `.notBlank()` and allow null. Frontends MUST send null for absent values; backends MUST NOT normalize empty strings to null.
+- `.notBlank()` MUST report `Invalid type` for non-string values instead of throwing a type exception.
+- Generic messages MUST live in `ValidationMessages`: `REQUIRED` by default, `NOT_FOUND` for missing-target field errors, and `MUST_BE_POSITIVE_INTEGER` for positive integer shape. Required checks MAY accept field-specific messages.
+- Domain/field-specific messages MUST be literals in validators, not constants in `ValidationMessages`. Shared string patterns SHOULD live in `ValidationPatterns`.
+- Fixed codelists MUST expose allowed names from their type class and validate membership after required checks.
+- Predicates MUST use explicit lambdas, not method references.
+
+### Collections
+
+- Collections MUST use `result.collection(name, values).each(...)` for element checks. Object elements MUST use `element.field(property, item -> item.property)`; scalar elements MAY use `element.check(...)`.
+- Element errors MUST use indexed paths such as `items[2].quantity`. Validation MUST continue across elements but stop after the first dependent failure per element.
+- Collection-wide checks MUST run only after collection and element validation succeeds, and MUST report errors on the collection field.
+
+### Frontend errors
+
+- Input errors MUST appear in `ProblemDetail.errors` as `Map<field, string[]>`.
+- Forms MUST use `ProblemDetail.detail` for the top alert, assign `fieldErrors = ProblemDetail.errors`, and show `fieldErrors[field][0]` below the matching input with invalid state. Indexed paths MUST target the matching repeated input.
+- Forms MUST NOT perform required/format pre-checks before submission; server validators own input rules.
 
 ## Code Style
 
 - All classes MUST be `final` unless designed for inheritance.
 - Java records MUST NOT be used for DTOs, domain objects, or other mutable types. DTOs MUST be final classes with public fields (no constructors, no getters). Records MAY be used for immutable repository input objects.
 - Domain class names MUST use domain-specific terms per use case.
-- Logger fields MUST be named `logger`, not uppercase constants such as `LOGGER`.
-- Local variables MUST use `var` when the type is obvious from the initializer. MUST NOT use `var` for fields, method parameters, or when the initializer is null / type is unclear. Raw diamond collections with `var` MUST include type args (`new ArrayList<String>()`). Array initializers MUST use `new T[]{...}` (or an explicit type).
+- Logger fields MUST be named `logger`.
+- Local variables MUST use `var` when the type is obvious from the initializer. MUST NOT use `var` for fields, method parameters, or when the initializer is null / type is unclear.
 - Local variable names MUST be descriptive of the value (not the type). MUST NOT use vague names or unnecessary abbreviations. Widely understood short forms MAY be used (`id`, `url`, `http`). Names SHOULD match scope size (short loop indices `i`/`j` MAY stay; longer scopes need fuller names). Boolean names SHOULD be positive (`isValid`, `hasAccess`, `canRetry`). Include units when useful (`timeoutSeconds`).
 - Comparisons MUST place the evaluated value before the constant; MUST NOT use Yoda-style conditions.
 - English only (code, comments, identifiers, docs). User-facing presentation strings MAY use a product locale.
@@ -259,31 +257,7 @@ Add a route:
 
 ### Transactions
 
-- Handlers MAY inject `TransactionRunner` when a use case performs multiple DB operations that must succeed or fail together.
-- Prefer one transaction around a primary write plus optional follow-up writes, even if a follow-up is skipped at runtime - MUST NOT duplicate the primary write in separate tx/non-tx branches only to avoid a single-op transaction.
-- MUST NOT open a transaction for a use case that always performs exactly one DB operation.
-- The transaction callback MUST NOT catch or swallow exceptions; they MUST propagate so jOOQ rolls back the transaction.
-- Handlers using TransactionRunner MUST log failures at ERROR around execute with operation context and rethrow. MUST leave stack traces to the global exception handler and MUST NOT claim rollback succeeded.
-- Methods used inside a handler transaction MUST accept and use the transactional `DSLContext`.
-
-```java
-var id = transactionRunner.execute(transaction -> {
-    var createdId = userRepository.add(transaction, request);
-    auditLogRepository.add(transaction, createdId);
-    return createdId;
-});
-```
-
-```java
-var id = transactionRunner.execute(transaction -> {
-    var createdId = repository.add(transaction, ...);
-    if (conditionTrue)
-    {
-        repository.addOther(transaction, value1);
-    }
-    return createdId;
-});
-```
+- Agents MUST follow [Database transactions](docs/database-transactions.md) for transaction boundaries, repository participation, and failure handling.
 
 ## Testing
 
@@ -291,7 +265,8 @@ var id = transactionRunner.execute(transaction -> {
 - Integration: REST Assured; bootstrap: `HttpTestExtension` + Awaitility.
 - Profile: `smallrye.config.profile=test`. Port: dynamic (do not hardcode).
 - Optional overrides: `TestModule`.
-
+- Agents MUST follow [Testing](docs/testing.md) for test setup, HTTP tests, and time control.
+  
 ```bash
 mvn test
 mvn verify

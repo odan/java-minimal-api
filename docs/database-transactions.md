@@ -6,7 +6,8 @@ queries with the transactional `DSLContext` supplied by the handler. Guice binds
 
 - Handlers MUST inject `TransactionRunner` for multiple database operations that must succeed or fail together. MUST NOT add explicit transactions for a use case that always performs one database operation.
 - Transactional repository methods MUST accept and use the callback's `DSLContext transaction`; queries on the injected context do not automatically join it.
-- Related primary and optional writes MUST share one callback. Callbacks MUST let exceptions propagate so jOOQ can roll back; normal completion commits.
+- Related primary and optional writes MUST share one callback, even when an optional write is skipped. Handlers MUST NOT duplicate the primary write in separate transactional and non-transactional branches only to avoid a single-operation transaction.
+- Transaction callbacks MUST NOT catch or swallow exceptions; exceptions MUST propagate so jOOQ can roll back. Normal completion commits.
 - Handlers using `TransactionRunner` MUST log failures at ERROR around `execute` with operation context and rethrow. MUST leave stack traces to the global exception handler and MUST NOT claim rollback succeeded.
 - Handlers MUST set successful HTTP responses after `execute` returns. MUST NOT manually commit, roll back, or close transaction connections.
 
@@ -34,7 +35,7 @@ commit. Catch around `execute(...)` in the handler, log operation context at ERR
 Only set the successful HTTP response after `execute(...)` returns.
 
 Log that the operation failed, not that rollback succeeded. The failure may occur during setup, statement execution,
-commit, or rollback; the catch does not prove rollback completed. `ErrorExceptionHandler` logs the full stack trace and
+commit, or rollback; the catch does not prove rollback completed. `UnhandledExceptionHandler` logs the full stack trace and
 returns 500 problem details. The handler log supplies context without duplicating the stack trace. Do not log passwords,
 tokens, or whole request bodies.
 
@@ -156,5 +157,3 @@ A read or response failure after commit cannot undo committed writes. If a read 
 with the callback's context before returning. Transactions also do not automatically prevent lookup-then-insert races:
 use appropriate database constraints, conflict handling, or locks for the use case.
 
-The former `TransactionFactory` / `Transaction` JDBC handle API has been replaced. New code must use `TransactionRunner`
-and let jOOQ manage commit, rollback, and cleanup.
