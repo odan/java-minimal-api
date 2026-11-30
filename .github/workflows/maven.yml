@@ -31,7 +31,7 @@ jobs:
         distribution: 'temurin'
         cache: maven
     - name: Check code formatting
-      run: mvn -B spotless:check --file pom.xml
+      run: mvn -B -o spotless:check --file pom.xml
 
     - name: Build
       run: mvn -B package -DskipTests --file pom.xml
