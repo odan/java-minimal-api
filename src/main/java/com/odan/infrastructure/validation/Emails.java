@@ -1,4 +1,4 @@
-package com.odan.application.util.validation;
+package com.odan.infrastructure.validation;
 
 public final class Emails
 {

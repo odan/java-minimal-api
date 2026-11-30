@@ -1,7 +1,7 @@
 package com.odan.application.users.createuser;
 
 import com.google.inject.Inject;
-import com.odan.application.util.validation.Emails;
+import com.odan.infrastructure.validation.Emails;
 import com.odan.infrastructure.validation.ValidationResult;
 import java.time.Clock;
 import java.time.LocalDate;
