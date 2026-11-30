@@ -16,12 +16,10 @@ import org.jooq.tools.jdbc.MockConnection;
 import org.jooq.tools.jdbc.MockExecuteContext;
 import org.jooq.tools.jdbc.MockResult;
 import org.junit.jupiter.api.Test;
-import org.openapitools.jackson.nullable.JsonNullableModule;
 
 final class UpdateUserPatchTest
 {
-    private final JavalinJackson json = new JavalinJackson()
-            .updateMapper(mapper -> mapper.registerModule(new JsonNullableModule()));
+    private final JavalinJackson json = new JavalinJackson();
     private final ArrayList<MockExecuteContext> executions = new ArrayList<>();
     private final UpdateUserRepository repository = new UpdateUserRepository(
             DSL.using(
@@ -45,44 +43,39 @@ final class UpdateUserPatchTest
         validator.validate(7L, request).throwIfInvalid();
         repository.updateUser(7L, request);
 
-        assertFalse(request.email.isPresent());
+        assertNull(request.email);
         assertTrue(executions.isEmpty());
     }
 
     @Test
-    void explicitNullClearsOnlyTheSubmittedField()
-    {
-        var request = request("{\"email\":null}");
-        validator.validate(7L, request).throwIfInvalid();
-        repository.updateUser(7L, request);
-
-        assertTrue(request.email.isPresent());
-        assertNull(request.email.get());
-        assertEquals(1, executions.size());
-        var execution = executions.get(0);
-        assertTrue(execution.sql().contains("\"email\" ="));
-        assertFalse(execution.sql().contains("\"username\""));
-        assertFalse(execution.sql().contains("\"password\""));
-        assertArrayEquals(new Object[]{null, 7L}, execution.bindings());
-    }
-
-    @Test
-    void explicitNullCanClearAllOptionalFields()
+    void explicitNullFieldsDoNotExecuteAnUpdate()
     {
         var request = request("""
-                {"email":null,"firstName":null,"lastName":null,"dateOfBirth":null,"role":null}
+                {"username":null,"password":null,"email":null,"firstName":null,
+                 "lastName":null,"dateOfBirth":null,"role":null}
                 """);
         validator.validate(7L, request).throwIfInvalid();
         repository.updateUser(7L, request);
 
-        assertEquals(1, executions.size());
-        assertArrayEquals(new Object[]{null, null, null, null, null, 7L}, executions.get(0).bindings());
+        assertTrue(executions.isEmpty());
     }
 
     @Test
-    void explicitNullUsernameAndPasswordAreFieldErrors()
+    void nullFieldsAreIgnoredWhenAnotherFieldChanges()
     {
-        var request = request("{\"username\":null,\"password\":null}");
+        var request = request("{\"email\":null,\"firstName\":\"Max\"}");
+        validator.validate(7L, request).throwIfInvalid();
+        repository.updateUser(7L, request);
+
+        assertEquals(1, executions.size());
+        assertFalse(executions.get(0).sql().contains("\"email\""));
+        assertArrayEquals(new Object[]{"Max", 7L}, executions.get(0).bindings());
+    }
+
+    @Test
+    void blankUsernameAndPasswordAreFieldErrors()
+    {
+        var request = request("{\"username\":\"\",\"password\":\"\"}");
         var exception = assertThrows(
                 ValidationException.class,
                 () -> validator.validate(7L, request).throwIfInvalid());
@@ -105,7 +98,7 @@ final class UpdateUserPatchTest
     }
 
     @Test
-    void submittedValuesAreMappedAndOnlyThoseColumnsAreUpdated()
+    void onlySubmittedValuesAreUpdated()
     {
         var request = request("""
                 {"email":"new@example.com","dateOfBirth":"1982-03-28","password":"securePassword123"}
@@ -113,12 +106,12 @@ final class UpdateUserPatchTest
         validator.validate(7L, request).throwIfInvalid();
         repository.updateUser(7L, request);
 
-        assertEquals(LocalDate.of(1982, 3, 28), request.dateOfBirth.get());
+        assertEquals(LocalDate.of(1982, 3, 28), request.dateOfBirth);
         assertTrue(passwords.matches("securePassword123", (String) executions.get(0).bindings()[1]));
         assertEquals(1, executions.size());
         assertArrayEquals(
                 new Object[]{"new@example.com", (String) executions.get(0).bindings()[1],
-                        java.sql.Date.valueOf(request.dateOfBirth.get()), 7L},
+                        java.sql.Date.valueOf(request.dateOfBirth), 7L},
                 executions.get(0).bindings());
         assertFalse(executions.get(0).sql().contains("\"username\""));
     }

@@ -31,32 +31,32 @@ public final class UpdateUserRepository
     public void updateUser(long id, UpdateUserRequest request)
     {
         var users = new UsersTable();
-        var assignments = new LinkedHashMap<Field<?>, Object>();
-        if (request.username.isPresent()) {
-            assignments.put(users.username, request.username.get());
+        var updates = new LinkedHashMap<Field<?>, Object>();
+        if (request.username != null) {
+            updates.put(users.username, request.username);
         }
-        if (request.email.isPresent()) {
-            assignments.put(users.email, request.email.get());
+        if (request.email != null) {
+            updates.put(users.email, request.email);
         }
-        if (request.password.isPresent()) {
-            assignments.put(users.password, passwords.hash(request.password.get()));
+        if (request.password != null) {
+            updates.put(users.password, passwords.hash(request.password));
         }
-        if (request.firstName.isPresent()) {
-            assignments.put(users.firstName, request.firstName.get());
+        if (request.firstName != null) {
+            updates.put(users.firstName, request.firstName);
         }
-        if (request.lastName.isPresent()) {
-            assignments.put(users.lastName, request.lastName.get());
+        if (request.lastName != null) {
+            updates.put(users.lastName, request.lastName);
         }
-        if (request.dateOfBirth.isPresent()) {
-            assignments.put(users.dateOfBirth, request.dateOfBirth.get());
+        if (request.dateOfBirth != null) {
+            updates.put(users.dateOfBirth, request.dateOfBirth);
         }
-        if (request.role.isPresent()) {
-            assignments.put(users.role, request.role.get());
+        if (request.role != null) {
+            updates.put(users.role, request.role);
         }
-        if (assignments.isEmpty()) {
+        if (updates.isEmpty()) {
             return;
         }
 
-        database.update(users).set(assignments).where(users.id.eq(id)).execute();
+        database.update(users).set(updates).where(users.id.eq(id)).execute();
     }
 }

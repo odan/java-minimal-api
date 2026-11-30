@@ -29,8 +29,8 @@ public final class UpdateUserValidator
 
         result.field("id", id).positive(ValidationMessages.MUST_BE_POSITIVE_INTEGER);
 
-        if (request.username.isPresent()) {
-            result.field("username", request.username.orElse(null))
+        if (request.username != null) {
+            result.field("username", request.username)
                     .notNull()
                     .notBlank()
                     .check(
@@ -39,27 +39,27 @@ public final class UpdateUserValidator
                     .check(username -> repository.existsUsername(username, id), "Username already taken");
         }
 
-        result.field("email", request.email.orElse(null))
+        result.field("email", request.email)
                 .notBlank()
                 .check(email -> !Emails.isValid(email), "E-Mail must be a valid email address.");
 
-        if (request.password.isPresent()) {
-            result.field("password", request.password.orElse(null))
+        if (request.password != null) {
+            result.field("password", request.password)
                     .notNull()
                     .notBlank()
                     .check(password -> password.length() < 8, "Password must be at least 8 characters long.");
         }
 
-        result.field("firstName", request.firstName.orElse(null))
+        result.field("firstName", request.firstName)
                 .notBlank();
 
-        result.field("lastName", request.lastName.orElse(null))
+        result.field("lastName", request.lastName)
                 .notBlank();
 
-        result.field("role", request.role.orElse(null))
+        result.field("role", request.role)
                 .notBlank();
 
-        result.field("dateOfBirth", request.dateOfBirth.orElse(null))
+        result.field("dateOfBirth", request.dateOfBirth)
                 .check(birthDate -> age(birthDate) < 18, "Must be over 18 years old");
 
         return result;

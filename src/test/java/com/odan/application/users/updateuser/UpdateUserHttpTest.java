@@ -5,7 +5,6 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.odan.infrastructure.security.PasswordHasher;
@@ -231,7 +230,7 @@ class UpdateUserHttpTest
     }
 
     @Test
-    void shouldClearExplicitlyNullOptionalFields()
+    void shouldIgnoreExplicitlyNullFields()
     {
         TestDatabase.insertUser("max", "max@example.com");
 
@@ -250,11 +249,11 @@ class UpdateUserHttpTest
 
         var stored = TestDatabase.user("max");
         assertNotNull(stored);
-        assertNull(stored.email());
-        assertNull(stored.firstName());
-        assertNull(stored.lastName());
-        assertNull(stored.dateOfBirth());
-        assertNull(stored.role());
+        assertEquals("max@example.com", stored.email());
+        assertEquals("Max", stored.firstName());
+        assertEquals("Payne", stored.lastName());
+        assertEquals(LocalDate.of(1982, 3, 28), stored.dateOfBirth());
+        assertEquals("Admin", stored.role());
     }
 
     @Test
