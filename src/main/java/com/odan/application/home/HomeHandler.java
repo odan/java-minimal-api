@@ -11,7 +11,7 @@ import io.javalin.openapi.OpenApiResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class HomeHandler implements Handler
+public final class HomeHandler implements Handler
 {
 
     private static final Logger logger = LoggerFactory.getLogger(HomeHandler.class);

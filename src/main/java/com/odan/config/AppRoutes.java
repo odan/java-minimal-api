@@ -1,5 +1,6 @@
 package com.odan.config;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
 import com.odan.application.health.HealthHandler;
@@ -9,14 +10,19 @@ import com.odan.application.users.deleteuser.DeleteUserHandler;
 import com.odan.application.users.findusers.FindUsersHandler;
 import com.odan.application.users.getuser.GetUserHandler;
 import com.odan.application.users.updateuser.UpdateUserHandler;
-import com.odan.infrastructure.exception.ErrorExceptionHandler;
+import com.odan.infrastructure.exception.HttpResponseExceptionHandler;
+import com.odan.infrastructure.exception.InternalServerErrorHandler;
+import com.odan.infrastructure.exception.JacksonValidationExceptionHandler;
+import com.odan.infrastructure.exception.NotFoundErrorHandler;
 import com.odan.infrastructure.exception.NotFoundException;
 import com.odan.infrastructure.exception.NotFoundExceptionHandler;
+import com.odan.infrastructure.exception.UnhandledExceptionHandler;
 import com.odan.infrastructure.exception.ValidationExceptionHandler;
 import com.odan.infrastructure.logging.HttpRequestLogging;
 import com.odan.infrastructure.security.ApiKeyAuthenticator;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Handler;
+import io.javalin.http.HttpResponseException;
 import io.javalin.validation.ValidationException;
 
 public final class AppRoutes
@@ -53,20 +59,14 @@ public final class AppRoutes
         routes.put("/api/users/{id}", of(UpdateUserHandler.class));
         routes.delete("/api/users/{id}", of(DeleteUserHandler.class));
 
-        routes.exception(ValidationException.class, (exception, ctx) -> {
-            injector.getInstance(ValidationExceptionHandler.class).handle(exception, ctx);
-        });
+        routes.exception(JsonProcessingException.class, new JacksonValidationExceptionHandler());
+        routes.exception(ValidationException.class, new ValidationExceptionHandler());
+        routes.exception(NotFoundException.class, new NotFoundExceptionHandler());
+        routes.exception(HttpResponseException.class, new HttpResponseExceptionHandler());
+        routes.exception(Exception.class, new UnhandledExceptionHandler());
 
-        routes.exception(NotFoundException.class, (exception, ctx) -> {
-            ctx.attribute(NotFoundExceptionHandler.DETAIL, exception.getMessage());
-            ctx.status(404);
-        });
-
-        routes.exception(Exception.class, (exception, ctx) -> {
-            injector.getInstance(ErrorExceptionHandler.class).handle(exception, ctx);
-        });
-
-        routes.error(404, ctx -> injector.getInstance(NotFoundExceptionHandler.class).handle(ctx));
+        routes.error(404, new NotFoundErrorHandler());
+        routes.error(500, new InternalServerErrorHandler());
     }
 
     private Handler of(Class<? extends Handler> clazz)

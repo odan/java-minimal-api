@@ -45,11 +45,10 @@ class GetUserHttpTest
                 .get("/api/users/99")
                 .then()
                 .statusCode(404)
-                .body("type", equalTo("rfc9110#section-15.5.5"))
-                .body("title", equalTo("Not found"))
+                .body("type", equalTo("about:blank"))
+                .body("title", equalTo("Not Found"))
                 .body("status", equalTo(404))
-                .body("detail", equalTo("User not found"))
-                .body("instance", equalTo("/api/users/99"));
+                .body("detail", equalTo("User not found"));
     }
 
     @Test
@@ -60,10 +59,9 @@ class GetUserHttpTest
                 .get("/api/users/abc")
                 .then()
                 .statusCode(400)
-                .body("type", equalTo("rfc9110#section-15.5.1"))
-                .body("title", equalTo("One or more validation errors occurred."))
+                .body("type", equalTo("about:blank"))
+                .body("title", equalTo("Bad Request"))
                 .body("status", equalTo(400))
-                .body("instance", equalTo("/api/users/abc"))
                 .body("errors.id", hasItem("TYPE_CONVERSION_FAILED"));
     }
 }

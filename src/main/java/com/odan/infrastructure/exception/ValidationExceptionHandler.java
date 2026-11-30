@@ -1,34 +1,29 @@
 package com.odan.infrastructure.exception;
 
 import io.javalin.http.Context;
-import io.javalin.validation.ValidationError;
+import io.javalin.http.ExceptionHandler;
 import io.javalin.validation.ValidationException;
 import java.util.LinkedHashMap;
-import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.util.stream.Collectors;
 
-public final class ValidationExceptionHandler
+public final class ValidationExceptionHandler implements ExceptionHandler<ValidationException>
 {
-
-    private static final Logger logger = LoggerFactory.getLogger(ValidationExceptionHandler.class);
-
-    public void handle(ValidationException exception, Context ctx)
+    public void handle(ValidationException exception, Context context)
     {
-        logger.warn("Validation failed for request {} {}", ctx.method(), ctx.path(), exception);
-        var errors = new LinkedHashMap<String, List<String>>();
-        exception.getErrors().forEach((field, fieldErrors) -> errors.put(field, messages(fieldErrors)));
-        ctx.status(400).json(
-                new ValidationProblemDetails(
-                        "rfc9110#section-15.5.1",
-                        "One or more validation errors occurred.",
-                        400,
-                        ctx.path(),
-                        errors));
-    }
+        var errors = exception.getErrors().entrySet().stream()
+                .collect(
+                        Collectors.toMap(
+                                entry -> entry.getKey(),
+                                entry -> entry.getValue().stream()
+                                        .map(error -> error.getMessage())
+                                        .toList(),
+                                (left, right) -> left,
+                                LinkedHashMap::new));
 
-    private static List<String> messages(List<ValidationError<Object>> fieldErrors)
-    {
-        return fieldErrors.stream().map(ValidationError::getMessage).distinct().toList();
+        var problemDetail = ProblemDetail.of(400, "Bad Request", "Validation failed");
+        problemDetail.errors = errors;
+
+        context.status(400).json(problemDetail);
+        context.contentType("application/problem+json");
     }
 }

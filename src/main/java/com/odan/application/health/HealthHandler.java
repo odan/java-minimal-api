@@ -1,7 +1,7 @@
 package com.odan.application.health;
 
 import com.google.inject.Inject;
-import com.odan.infrastructure.exception.ProblemDetails;
+import com.odan.infrastructure.exception.ProblemDetail;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import io.javalin.openapi.HttpMethod;
@@ -9,7 +9,7 @@ import io.javalin.openapi.OpenApi;
 import io.javalin.openapi.OpenApiContent;
 import io.javalin.openapi.OpenApiResponse;
 
-public class HealthHandler implements Handler
+public final class HealthHandler implements Handler
 {
 
     private final HealthRepository repository;
@@ -24,7 +24,7 @@ public class HealthHandler implements Handler
             "Health"}, responses = {
                     @OpenApiResponse(status = "200", content = {@OpenApiContent(from = HealthResponse.class)}),
                     @OpenApiResponse(status = "500", description = "Database unavailable", content = {
-                            @OpenApiContent(from = ProblemDetails.class)})
+                            @OpenApiContent(from = ProblemDetail.class)})
             })
     public void handle(Context ctx)
     {

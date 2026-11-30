@@ -29,7 +29,7 @@ public final class UpdateUserRepository
                 dsl.selectOne().from(users).where(users.username.eq(username).and(users.id.ne(exceptId))));
     }
 
-    public int updateUser(int id, UpdateUserRequest request)
+    public void updateUser(int id, UpdateUserRequest request)
     {
         if (request.username == null || request.username.isBlank()) {
             throw new IllegalArgumentException("username");
@@ -51,6 +51,6 @@ public final class UpdateUserRepository
         if (request.role != null) {
             update = update.set(users.role, request.role);
         }
-        return update.where(users.id.eq(id)).execute();
+        update.where(users.id.eq(id)).execute();
     }
 }

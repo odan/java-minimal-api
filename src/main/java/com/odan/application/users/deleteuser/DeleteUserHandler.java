@@ -2,8 +2,7 @@ package com.odan.application.users.deleteuser;
 
 import com.google.inject.Inject;
 import com.odan.infrastructure.exception.NotFoundException;
-import com.odan.infrastructure.exception.ProblemDetails;
-import com.odan.infrastructure.exception.ValidationProblemDetails;
+import com.odan.infrastructure.exception.ProblemDetail;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import io.javalin.openapi.HttpMethod;
@@ -15,7 +14,7 @@ import io.javalin.openapi.OpenApiSecurity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class DeleteUserHandler implements Handler
+public final class DeleteUserHandler implements Handler
 {
 
     private static final Logger logger = LoggerFactory.getLogger(DeleteUserHandler.class);
@@ -33,10 +32,10 @@ public class DeleteUserHandler implements Handler
                     @OpenApiParam(name = "id", type = Integer.class, description = "User id", required = true)}, responses = {
                             @OpenApiResponse(status = "204", description = "Deleted"),
                             @OpenApiResponse(status = "400", description = "Non-integer id", content = {
-                                    @OpenApiContent(from = ValidationProblemDetails.class)}),
+                                    @OpenApiContent(from = ProblemDetail.class)}),
                             @OpenApiResponse(status = "401", description = "Missing or invalid API key"),
                             @OpenApiResponse(status = "404", description = "Missing user", content = {
-                                    @OpenApiContent(from = ProblemDetails.class)})
+                                    @OpenApiContent(from = ProblemDetail.class)})
                     })
     public void handle(Context ctx)
     {

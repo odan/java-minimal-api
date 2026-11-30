@@ -3,6 +3,7 @@ package com.odan.infrastructure.security;
 import com.google.inject.Inject;
 import com.odan.config.AppConfig;
 import io.javalin.http.Context;
+import io.javalin.http.UnauthorizedResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
@@ -24,9 +25,8 @@ public final class ApiKeyAuthenticator
         var expectedKeys = expectedKeys();
         var supplied = ctx.header("X-API-Key");
         if (expectedKeys.isEmpty() || supplied == null || !matches(supplied, expectedKeys)) {
-            ctx.status(401);
             ctx.header("WWW-Authenticate", "ApiKey");
-            ctx.skipRemainingHandlers();
+            throw new UnauthorizedResponse("Missing or invalid API key");
         }
     }
 

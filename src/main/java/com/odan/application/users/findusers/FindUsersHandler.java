@@ -11,7 +11,7 @@ import io.javalin.openapi.OpenApiResponse;
 import io.javalin.openapi.OpenApiSecurity;
 import java.util.ArrayList;
 
-public class FindUsersHandler implements Handler
+public final class FindUsersHandler implements Handler
 {
 
     private final FindUsersRepository repository;

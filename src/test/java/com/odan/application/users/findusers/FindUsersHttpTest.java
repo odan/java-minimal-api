@@ -1,6 +1,7 @@
 package com.odan.application.users.findusers;
 
 import static io.restassured.RestAssured.get;
+import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 
@@ -58,7 +59,27 @@ class FindUsersHttpTest
     {
         get("/api/users")
                 .then()
-                .statusCode(401);
+                .statusCode(401)
+                .contentType("application/problem+json")
+                .header("WWW-Authenticate", "ApiKey")
+                .body("type", equalTo("about:blank"))
+                .body("title", equalTo("Unauthorized"))
+                .body("status", equalTo(401))
+                .body("detail", equalTo("Missing or invalid API key"));
+    }
+
+    @Test
+    void shouldRejectInvalidApiKey()
+    {
+        given().header("X-API-Key", "invalid-api-key")
+                .when()
+                .get("/api/users")
+                .then()
+                .statusCode(401)
+                .contentType("application/problem+json")
+                .header("WWW-Authenticate", "ApiKey")
+                .body("status", equalTo(401))
+                .body("detail", equalTo("Missing or invalid API key"));
     }
 
     private static void create(String username, String email, String firstName)

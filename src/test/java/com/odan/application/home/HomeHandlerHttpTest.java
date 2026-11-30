@@ -29,10 +29,9 @@ class HomeHandlerHttpTest
         get("/missing")
                 .then()
                 .statusCode(404)
-                .body("type", equalTo("rfc9110#section-15.5.5"))
-                .body("title", equalTo("Not found"))
+                .body("type", equalTo("about:blank"))
+                .body("title", equalTo("Not Found"))
                 .body("status", equalTo(404))
-                .body("detail", equalTo("Not found"))
-                .body("instance", equalTo("/missing"));
+                .body("detail", equalTo("The requested resource was not found"));
     }
 }

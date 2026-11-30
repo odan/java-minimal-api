@@ -99,10 +99,9 @@ class UpdateUserHttpTest
                 .put("/api/users/abc")
                 .then()
                 .statusCode(400)
-                .body("type", equalTo("rfc9110#section-15.5.1"))
-                .body("title", equalTo("One or more validation errors occurred."))
+                .body("type", equalTo("about:blank"))
+                .body("title", equalTo("Bad Request"))
                 .body("status", equalTo(400))
-                .body("instance", equalTo("/api/users/abc"))
                 .body("errors.id", hasItem("TYPE_CONVERSION_FAILED"));
     }
 

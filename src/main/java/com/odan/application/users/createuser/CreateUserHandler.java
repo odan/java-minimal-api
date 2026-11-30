@@ -1,7 +1,7 @@
 package com.odan.application.users.createuser;
 
 import com.google.inject.Inject;
-import com.odan.infrastructure.exception.ValidationProblemDetails;
+import com.odan.infrastructure.exception.ProblemDetail;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import io.javalin.openapi.HttpMethod;
@@ -13,7 +13,7 @@ import io.javalin.openapi.OpenApiSecurity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class CreateUserHandler implements Handler
+public final class CreateUserHandler implements Handler
 {
 
     private static final Logger logger = LoggerFactory.getLogger(CreateUserHandler.class);
@@ -36,7 +36,7 @@ public class CreateUserHandler implements Handler
                                     @OpenApiContent(from = CreateUserResponse.class)
                             }),
                             @OpenApiResponse(status = "400", content = {
-                                    @OpenApiContent(from = ValidationProblemDetails.class)}),
+                                    @OpenApiContent(from = ProblemDetail.class)}),
                             @OpenApiResponse(status = "401", description = "Missing or invalid API key")
                     })
     public void handle(Context ctx)

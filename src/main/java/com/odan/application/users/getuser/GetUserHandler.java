@@ -1,8 +1,7 @@
 package com.odan.application.users.getuser;
 
 import com.google.inject.Inject;
-import com.odan.infrastructure.exception.ProblemDetails;
-import com.odan.infrastructure.exception.ValidationProblemDetails;
+import com.odan.infrastructure.exception.ProblemDetail;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import io.javalin.openapi.HttpMethod;
@@ -12,7 +11,7 @@ import io.javalin.openapi.OpenApiParam;
 import io.javalin.openapi.OpenApiResponse;
 import io.javalin.openapi.OpenApiSecurity;
 
-public class GetUserHandler implements Handler
+public final class GetUserHandler implements Handler
 {
 
     private final GetUserRepository repository;
@@ -29,10 +28,10 @@ public class GetUserHandler implements Handler
                             @OpenApiResponse(status = "200", content = {
                                     @OpenApiContent(from = GetUserResponse.class)}),
                             @OpenApiResponse(status = "400", description = "Non-integer id", content = {
-                                    @OpenApiContent(from = ValidationProblemDetails.class)}),
+                                    @OpenApiContent(from = ProblemDetail.class)}),
                             @OpenApiResponse(status = "401", description = "Missing or invalid API key"),
                             @OpenApiResponse(status = "404", description = "User not found", content = {
-                                    @OpenApiContent(from = ProblemDetails.class)})
+                                    @OpenApiContent(from = ProblemDetail.class)})
                     })
     public void handle(Context ctx)
     {
