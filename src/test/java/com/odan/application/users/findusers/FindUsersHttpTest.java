@@ -9,6 +9,7 @@ import com.odan.testing.ApiClient;
 import com.odan.testing.HttpTestExtension;
 import com.odan.testing.TestDatabase;
 import io.restassured.http.ContentType;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -86,16 +87,20 @@ class FindUsersHttpTest
     {
         ApiClient.api()
                 .contentType(ContentType.JSON)
-                .body("""
-                        {
-                          "username": "%s",
-                          "email": "%s",
-                          "password": "securePassword123",
-                          "firstName": "%s",
-                          "lastName": "Doe",
-                          "dateOfBirth": "1982-03-28"
-                        }
-                        """.formatted(username, email, firstName))
+                .body(
+                        Map.of(
+                                "username",
+                                username,
+                                "email",
+                                email,
+                                "password",
+                                "securePassword123",
+                                "firstName",
+                                firstName,
+                                "lastName",
+                                "Doe",
+                                "dateOfBirth",
+                                "1982-03-28"))
                 .when()
                 .post("/api/users")
                 .then()

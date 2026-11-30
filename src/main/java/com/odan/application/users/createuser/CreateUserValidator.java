@@ -53,8 +53,8 @@ public final class CreateUserValidator
                 .notBlank();
 
         result.field("role", request.role)
-                .notNull("Role is required.")
-                .notBlank("Role is required.");
+                .notNull()
+                .notBlank();
 
         result.field("dateOfBirth", request.dateOfBirth)
                 .check(birthDate -> age(birthDate) < 18, "Must be over 18 years old");

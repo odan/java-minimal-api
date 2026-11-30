@@ -185,7 +185,7 @@ Add a route:
 - Required values MUST use `.notNull()`, required strings `.notNull().notBlank()`, and empty collections `.notEmptyCollection()`.
 - Optional strings MUST use `.notBlank()` and allow null. Frontends MUST send null for absent values; backends MUST NOT normalize empty strings to null.
 - `.notBlank()` MUST report `Invalid type` for non-string values instead of throwing a type exception.
-- Generic messages MUST live in `ValidationMessages`: `REQUIRED` by default, `NOT_FOUND` for missing-target field errors, and `MUST_BE_POSITIVE_INTEGER` for positive integer shape. Required checks MAY accept field-specific messages.
+- Generic messages MUST live in `ValidationMessages`. When a validation method provides a default message, callers MUST use the overload without a message argument (e.g. `.notNull()`, `.notBlank()`, `.positive()`). Callers MUST NOT pass default constants explicitly or restate generic messages with a field name (e.g. "Role is required."). Custom message overrides MAY be used only for a concrete requirement that the default does not express.
 - Domain/field-specific messages MUST be literals in validators, not constants in `ValidationMessages`. Shared string patterns SHOULD live in `ValidationPatterns`.
 - Fixed codelists MUST expose allowed names from their type class and validate membership after required checks.
 - Predicates MUST use explicit lambdas, not method references.

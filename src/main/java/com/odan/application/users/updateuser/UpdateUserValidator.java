@@ -1,8 +1,6 @@
 package com.odan.application.users.updateuser;
 
 import com.google.inject.Inject;
-import com.odan.application.util.validation.Emails;
-import com.odan.infrastructure.validation.ValidationMessages;
 import com.odan.infrastructure.validation.ValidationResult;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -12,14 +10,11 @@ import java.time.ZoneOffset;
 public final class UpdateUserValidator
 {
 
-    private final UpdateUserRepository repository;
-
     private final Clock clock;
 
     @Inject
-    public UpdateUserValidator(UpdateUserRepository repository, Clock clock)
+    public UpdateUserValidator(Clock clock)
     {
-        this.repository = repository;
         this.clock = clock;
     }
 
@@ -27,36 +22,12 @@ public final class UpdateUserValidator
     {
         var result = new ValidationResult();
 
-        result.field("id", id).positive(ValidationMessages.MUST_BE_POSITIVE_INTEGER);
-
-        if (request.username != null) {
-            result.field("username", request.username)
-                    .notNull()
-                    .notBlank()
-                    .check(
-                            username -> username.length() < 3 || username.length() > 45,
-                            "Username must be between 3 and 45 characters.")
-                    .check(username -> repository.existsUsername(username, id), "Username already taken");
-        }
-
-        result.field("email", request.email)
-                .notBlank()
-                .check(email -> !Emails.isValid(email), "E-Mail must be a valid email address.");
-
-        if (request.password != null) {
-            result.field("password", request.password)
-                    .notNull()
-                    .notBlank()
-                    .check(password -> password.length() < 8, "Password must be at least 8 characters long.");
-        }
+        result.field("id", id).positive();
 
         result.field("firstName", request.firstName)
                 .notBlank();
 
         result.field("lastName", request.lastName)
-                .notBlank();
-
-        result.field("role", request.role)
                 .notBlank();
 
         result.field("dateOfBirth", request.dateOfBirth)

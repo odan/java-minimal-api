@@ -14,6 +14,7 @@ import com.odan.testing.HttpTestExtension;
 import com.odan.testing.TestClock;
 import com.odan.testing.TestDatabase;
 import io.restassured.http.ContentType;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,16 +23,19 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class CreateUserHttpTest
 {
 
-    private static final String VALID_USER = """
-            {
-              "username": "john",
-              "email": "john@example.com",
-              "password": "securePassword123",
-              "firstName": "John",
-              "lastName": "Doe",
-              "dateOfBirth": "1982-03-28"
-            }
-            """;
+    private static final Map<String, Object> VALID_USER = Map.of(
+            "username",
+            "john",
+            "email",
+            "john@example.com",
+            "password",
+            "securePassword123",
+            "firstName",
+            "John",
+            "lastName",
+            "Doe",
+            "dateOfBirth",
+            "1982-03-28");
 
     @BeforeEach
     void clear()
@@ -67,12 +71,12 @@ class CreateUserHttpTest
     {
         ApiClient.api()
                 .contentType(ContentType.JSON)
-                .body("""
-                        {
-                          "username": "admin",
-                          "dateOfBirth": "1982-03-28"
-                        }
-                        """)
+                .body(
+                        Map.of(
+                                "username",
+                                "admin",
+                                "dateOfBirth",
+                                "1982-03-28"))
                 .when()
                 .post("/api/users")
                 .then()
@@ -109,16 +113,20 @@ class CreateUserHttpTest
 
         ApiClient.api()
                 .contentType(ContentType.JSON)
-                .body("""
-                        {
-                          "username": "kid",
-                          "email": "kid@example.com",
-                          "password": "securePassword123",
-                          "firstName": "Kid",
-                          "lastName": "Doe",
-                          "dateOfBirth": "2006-01-01"
-                        }
-                        """)
+                .body(
+                        Map.of(
+                                "username",
+                                "kid",
+                                "email",
+                                "kid@example.com",
+                                "password",
+                                "securePassword123",
+                                "firstName",
+                                "Kid",
+                                "lastName",
+                                "Doe",
+                                "dateOfBirth",
+                                "2006-01-01"))
                 .when()
                 .post("/api/users")
                 .then()
@@ -133,16 +141,20 @@ class CreateUserHttpTest
 
         ApiClient.api()
                 .contentType(ContentType.JSON)
-                .body("""
-                        {
-                          "username": "kid",
-                          "email": "kid@example.com",
-                          "password": "securePassword123",
-                          "firstName": "Kid",
-                          "lastName": "Doe",
-                          "dateOfBirth": "2006-01-01"
-                        }
-                        """)
+                .body(
+                        Map.of(
+                                "username",
+                                "kid",
+                                "email",
+                                "kid@example.com",
+                                "password",
+                                "securePassword123",
+                                "firstName",
+                                "Kid",
+                                "lastName",
+                                "Doe",
+                                "dateOfBirth",
+                                "2006-01-01"))
                 .when()
                 .post("/api/users")
                 .then()
