@@ -1,6 +1,5 @@
 package com.odan.application.users.createuser;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import io.javalin.openapi.OpenApiByFields;
 import java.time.LocalDate;
 
@@ -18,7 +17,6 @@ public final class CreateUserRequest
 
     public String lastName;
 
-    @JsonDeserialize(using = FlexibleDateDeserializer.class)
     public LocalDate dateOfBirth;
 
     public String role = "User";

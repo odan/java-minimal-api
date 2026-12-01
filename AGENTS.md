@@ -10,7 +10,6 @@ Reference for AI coding agents.
 - New rules go in the most specific section. Examples only when they remove ambiguity.
 - Wording MUST use `MUST` / `MUST NOT` / `SHOULD` / `MAY`.
 - AGENTS.md file MUST use ASCII only (no Unicode arrows, dashes, or symbols).
-- Any general rule or design decision recognized during work MUST be captured in this file.
 - Agents MUST document project-specific rules and design decisions in Markdown files under `docs/`.
 
 ## Technology
