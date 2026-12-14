@@ -1,7 +1,6 @@
 package com.odan.application.users.createuser;
 
 import com.google.inject.Inject;
-import com.odan.infrastructure.security.PasswordHasher;
 import com.odan.infrastructure.table.UsersTable;
 import org.jooq.DSLContext;
 
@@ -10,13 +9,10 @@ public final class CreateUserRepository
 
     private final DSLContext dsl;
 
-    private final PasswordHasher passwords;
-
     @Inject
-    public CreateUserRepository(DSLContext dsl, PasswordHasher passwords)
+    public CreateUserRepository(DSLContext dsl)
     {
         this.dsl = dsl;
-        this.passwords = passwords;
     }
 
     public boolean existsUsername(String username)
@@ -28,20 +24,20 @@ public final class CreateUserRepository
         return dsl.fetchExists(dsl.selectOne().from(users).where(users.username.eq(username)));
     }
 
-    public long insertUser(CreateUserRequest request)
+    public long insertUser(CreateUser user)
     {
-        if (request.username == null || request.username.isBlank()) {
+        if (user.username == null || user.username.isBlank()) {
             throw new IllegalArgumentException("username");
         }
         var users = new UsersTable();
         var id = dsl.insertInto(users)
-                .set(users.username, request.username)
-                .set(users.email, request.email)
-                .set(users.password, passwords.hash(request.password))
-                .set(users.firstName, request.firstName)
-                .set(users.lastName, request.lastName)
-                .set(users.dateOfBirth, request.dateOfBirth)
-                .set(users.role, request.role)
+                .set(users.username, user.username)
+                .set(users.email, user.email)
+                .set(users.password, user.passwordHash)
+                .set(users.firstName, user.firstName)
+                .set(users.lastName, user.lastName)
+                .set(users.dateOfBirth, user.dateOfBirth)
+                .set(users.role, user.role)
                 .returningResult(users.id)
                 .fetchOne(users.id);
         if (id == null) {

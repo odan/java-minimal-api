@@ -3,6 +3,7 @@ package com.odan.application.users.createuser;
 import com.google.inject.Inject;
 import com.odan.infrastructure.exception.InputValidationException;
 import com.odan.infrastructure.exception.ProblemDetail;
+import com.odan.infrastructure.security.PasswordHasher;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import io.javalin.openapi.HttpMethod;
@@ -23,11 +24,17 @@ public final class CreateUserHandler implements Handler
 
     private final CreateUserRepository repository;
 
+    private final PasswordHasher passwordHasher;
+
     @Inject
-    public CreateUserHandler(CreateUserValidator validator, CreateUserRepository repository)
+    public CreateUserHandler(
+            CreateUserValidator validator,
+            CreateUserRepository repository,
+            PasswordHasher passwordHasher)
     {
         this.validator = validator;
         this.repository = repository;
+        this.passwordHasher = passwordHasher;
     }
 
     @OpenApi(path = "/api/users", methods = HttpMethod.POST, security = @OpenApiSecurity(name = "ApiKey"), requestBody = @OpenApiRequestBody(content = @OpenApiContent(from = CreateUserRequest.class)), responses = {
@@ -43,7 +50,16 @@ public final class CreateUserHandler implements Handler
         validator.validate(request).isInvalidThrow(InputValidationException.class);
 
         try {
-            var userId = repository.insertUser(request);
+            var user = new CreateUser();
+            user.username = request.username;
+            user.email = request.email;
+            user.passwordHash = passwordHasher.hash(request.password);
+            user.firstName = request.firstName;
+            user.lastName = request.lastName;
+            user.dateOfBirth = request.dateOfBirth;
+            user.role = request.role;
+
+            var userId = repository.insertUser(user);
             logger.info("User created. User-ID: {}", userId);
 
             ctx.header("Location", "/api/users/" + userId);
