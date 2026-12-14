@@ -49,6 +49,7 @@ public final class HttpRequestLogging implements RequestLogger
     {
         var lines = new ArrayList<String>();
         ctx.headerMap().forEach((name, value) -> lines.add(name + ": " + headerValue(name, value)));
+
         return String.join("; ", lines);
     }
 
@@ -59,6 +60,7 @@ public final class HttpRequestLogging implements RequestLogger
         for (var name : response.getHeaderNames()) {
             lines.add(name + ": " + headerValue(name, String.join(", ", response.getHeaders(name))));
         }
+
         return String.join("; ", lines);
     }
 
@@ -72,15 +74,19 @@ public final class HttpRequestLogging implements RequestLogger
         if (value == null || value.isEmpty()) {
             return "";
         }
+
         var redacted = value.replaceAll("(?i)(\"password\"\\s*:\\s*\")[^\"]*(\")", "$1[redacted]$2");
         var bytes = redacted.getBytes(StandardCharsets.UTF_8);
+
         if (bytes.length <= maxBytes) {
             return redacted;
         }
+
         var end = maxBytes;
         while (end > 0 && (bytes[end] & 0b1100_0000) == 0b1000_0000) {
             end--;
         }
+
         return new String(bytes, 0, end, StandardCharsets.UTF_8) + "...";
     }
 }

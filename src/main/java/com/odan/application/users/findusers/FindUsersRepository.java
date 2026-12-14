@@ -27,12 +27,15 @@ public final class FindUsersRepository
         if (query.firstName != null) {
             condition = condition.and(users.firstName.containsIgnoreCase(query.firstName));
         }
+
         if (query.lastName != null) {
             condition = condition.and(users.lastName.containsIgnoreCase(query.lastName));
         }
+
         if (query.email != null) {
             condition = condition.and(users.email.containsIgnoreCase(query.email));
         }
+
         if (query.username != null) {
             condition = condition.and(users.username.containsIgnoreCase(query.username));
         }

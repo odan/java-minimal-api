@@ -20,15 +20,19 @@ public final class UpdateUserRepository
     {
         var users = new UsersTable();
         var updates = new LinkedHashMap<Field<?>, Object>();
+
         if (request.firstName != null) {
             updates.put(users.firstName, request.firstName);
         }
+
         if (request.lastName != null) {
             updates.put(users.lastName, request.lastName);
         }
+
         if (request.dateOfBirth != null) {
             updates.put(users.dateOfBirth, request.dateOfBirth);
         }
+
         if (updates.isEmpty()) {
             return;
         }

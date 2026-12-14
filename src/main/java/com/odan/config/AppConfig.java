@@ -39,7 +39,4 @@ public interface AppConfig
 
     @WithName("api.key")
     Optional<String> apiKey();
-
-    @WithName("api.keys")
-    Optional<String> apiKeys();
 }

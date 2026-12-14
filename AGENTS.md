@@ -215,6 +215,8 @@ Add a route:
 - Type/member braces: next line. Control-flow braces: next line.
 - Imports sorted, unused removed. Files end with newline.
 - MUST add a blank line before a return statement when it follows another statement in the same block.
+- MUST add a blank line before an `if` or `else` block when another statement precedes it in the same block.
+- MUST add a blank line after an `if` or `else` block when another statement follows in the same block.
 - Logical code groups MUST be separated by newline.
 - Methods SHOULD use early returns to reduce nesting.
 

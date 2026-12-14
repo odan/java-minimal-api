@@ -24,6 +24,7 @@ public final class PasswordHasher
         if (password == null || password.isEmpty()) {
             throw new IllegalArgumentException("password");
         }
+
         return hasher.hashToString(COST, password.toCharArray());
     }
 
@@ -32,6 +33,7 @@ public final class PasswordHasher
         if (password == null || hashedPassword == null || hashedPassword.isEmpty()) {
             return false;
         }
+
         return verifyer.verify(password.toCharArray(), hashedPassword.toCharArray()).verified;
     }
 }

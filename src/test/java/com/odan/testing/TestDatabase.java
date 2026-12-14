@@ -33,6 +33,7 @@ public final class TestDatabase
                 if (!result.next()) {
                     return null;
                 }
+
                 return result.getString(1);
             }
         } catch (SQLException exception) {
@@ -50,7 +51,9 @@ public final class TestDatabase
                 if (!result.next()) {
                     return null;
                 }
+
                 var birth = result.getDate("date_of_birth");
+
                 return new StoredUser(
                         result.getString("email"),
                         result.getString("password"),
@@ -69,6 +72,7 @@ public final class TestDatabase
         try (var connection = dataSource.getConnection();
                 var statement = connection.prepareStatement("INSERT INTO users (username, email) VALUES (?, ?)")) {
             statement.setString(1, username);
+
             if (email == null) {
                 statement.setNull(2, Types.VARCHAR);
             } else {

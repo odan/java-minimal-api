@@ -17,6 +17,7 @@ public final class HealthRepository
     public void checkConnection()
     {
         var value = dsl.selectOne().fetchOne(0, Integer.class);
+
         if (value == null || value != 1) {
             throw new IllegalStateException("Database health check failed");
         }

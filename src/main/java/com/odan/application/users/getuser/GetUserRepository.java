@@ -20,12 +20,15 @@ public final class GetUserRepository
     {
         var users = new UsersTable();
         var record = dsl.select(users.id, users.username).from(users).where(users.id.eq(id)).fetchOne();
+
         if (record == null) {
             throw new NotFoundException("User not found");
         }
+
         var row = new GetUserByIdRow();
         row.id = record.get(users.id);
         row.username = record.get(users.username);
+
         return row;
     }
 }

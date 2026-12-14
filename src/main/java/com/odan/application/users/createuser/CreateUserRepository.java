@@ -20,7 +20,9 @@ public final class CreateUserRepository
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("username");
         }
+
         var users = new UsersTable();
+
         return dsl.fetchExists(dsl.selectOne().from(users).where(users.username.eq(username)));
     }
 
@@ -29,6 +31,7 @@ public final class CreateUserRepository
         if (user.username == null || user.username.isBlank()) {
             throw new IllegalArgumentException("username");
         }
+
         var users = new UsersTable();
         var id = dsl.insertInto(users)
                 .set(users.username, user.username)
@@ -40,9 +43,11 @@ public final class CreateUserRepository
                 .set(users.role, user.role)
                 .returningResult(users.id)
                 .fetchOne(users.id);
+
         if (id == null) {
             throw new IllegalStateException("Insert did not return an id");
         }
+
         return id;
     }
 }

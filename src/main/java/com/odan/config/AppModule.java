@@ -66,6 +66,7 @@ public class AppModule extends AbstractModule
         hikari.setMaximumPoolSize(10);
         var dataSource = new HikariDataSource(hikari);
         Runtime.getRuntime().addShutdownHook(new Thread(dataSource::close));
+
         return dataSource;
     }
 

@@ -49,6 +49,7 @@ public final class AppRoutes
 
         routes.before(ctx -> {
             var path = ctx.path();
+
             if ("/api".equals(path) || path.startsWith("/api/")) {
                 injector.getInstance(ApiKeyAuthenticator.class).authenticate(ctx);
             }
