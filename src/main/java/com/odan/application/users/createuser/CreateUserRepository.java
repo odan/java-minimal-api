@@ -28,11 +28,8 @@ public final class CreateUserRepository
 
     public long insertUser(CreateUser user)
     {
-        if (user.username == null || user.username.isBlank()) {
-            throw new IllegalArgumentException("username");
-        }
-
         var users = new UsersTable();
+
         var id = dsl.insertInto(users)
                 .set(users.username, user.username)
                 .set(users.email, user.email)
