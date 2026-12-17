@@ -37,7 +37,7 @@ public final class TestDatabase
                 return result.getString(1);
             }
         } catch (SQLException exception) {
-            throw new IllegalStateException(exception);
+            throw new RuntimeException(exception);
         }
     }
 
@@ -63,7 +63,7 @@ public final class TestDatabase
                         result.getString("role"));
             }
         } catch (SQLException exception) {
-            throw new IllegalStateException(exception);
+            throw new RuntimeException(exception);
         }
     }
 
@@ -80,7 +80,7 @@ public final class TestDatabase
             }
             statement.executeUpdate();
         } catch (SQLException exception) {
-            throw new IllegalStateException(exception);
+            throw new RuntimeException(exception);
         }
     }
 
@@ -98,7 +98,7 @@ public final class TestDatabase
         try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
             statement.execute(sql);
         } catch (SQLException exception) {
-            throw new IllegalStateException(exception);
+            throw new RuntimeException(exception);
         }
     }
 }

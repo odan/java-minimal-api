@@ -42,7 +42,7 @@ public final class CreateUserRepository
                 .fetchOne(users.id);
 
         if (id == null) {
-            throw new IllegalStateException("Insert did not return an id");
+            throw new RuntimeException("Insert did not return an id");
         }
 
         return id;
