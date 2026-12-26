@@ -1,7 +1,7 @@
 package com.odan.infrastructure.table;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import org.jooq.Name;
 import org.jooq.Record;
 import org.jooq.Table;
@@ -29,7 +29,7 @@ public final class UsersTable extends TableImpl<Record>
 
     public final TableField<Record, String> role;
 
-    public final TableField<Record, LocalDateTime> createdAt;
+    public final TableField<Record, OffsetDateTime> createdAt;
 
     public UsersTable()
     {
@@ -47,7 +47,7 @@ public final class UsersTable extends TableImpl<Record>
         lastName = createField(DSL.name("last_name"), SQLDataType.VARCHAR);
         dateOfBirth = createField(DSL.name("date_of_birth"), SQLDataType.LOCALDATE);
         role = createField(DSL.name("role"), SQLDataType.VARCHAR);
-        createdAt = createField(DSL.name("created_at"), SQLDataType.LOCALDATETIME);
+        createdAt = createField(DSL.name("created_at"), SQLDataType.TIMESTAMPWITHTIMEZONE);
     }
 
     @Override

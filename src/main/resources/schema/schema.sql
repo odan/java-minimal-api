@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS users
     last_name VARCHAR(255) NULL,
     date_of_birth DATE NULL,
     role VARCHAR(255) NULL,
-    created_at TIMESTAMP WITHOUT TIME ZONE NULL
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS ux_users_username ON users (username);

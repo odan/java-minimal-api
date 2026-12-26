@@ -5,6 +5,7 @@ Reference for AI coding agents.
 ## Agents.md rules
 
 - Agents MUST NOT modify `AGENTS.md` unless explicitly requested by the user.
+- Agents MUST ask the user for permission before installing or using any skill.
 - MUST keep this file compact and AI-scannable.
 - MUST edit existing rules when intent is unchanged; MUST NOT duplicate guidance across sections.
 - New rules go in the most specific section. Examples only when they remove ambiguity.
