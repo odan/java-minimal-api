@@ -13,10 +13,13 @@ Reference for AI coding agents.
 - AGENTS.md file MUST use ASCII only (no Unicode arrows, dashes, or symbols).
 - Agents MUST document project-specific rules and design decisions in Markdown files under `docs/`.
 
+## Security
+
+- Agents MUST NOT read `.env` files.
+
 ## Technology
 
 - Javalin, Google Guice, PostgreSQL, HikariCP, jOOQ, SmallRye Config, Handlebars, java-fluent-validator.
-- Azure AD OpenID Connect code flow with Servlet/Jetty `HttpSession`.
 - Alpine.js and Tabler CSS/JS.
 - Build: Maven + Spotless.
 
@@ -53,7 +56,7 @@ src/main/java/com/<example>/
 - handler -> dto, domain, mapper, repository
 - repository -> domain, infrastructure`
 - infrastructure -> feature-neutral shared code only. Business utilities MUST live in `application/`.
-- Feature-level shared classes MAY exist under `application/<feature>/` when shared only within that feature (e.g. `type/`). MUST NOT be imported by other features.
+- Feature-level shared classes MAY exist under `application/<feature>/` when shared only within that feature (e.g. `application/type/`). MUST NOT be imported by other features.
 - Each use case owns its own handler, domain, DTOs, mapper, and repository unless a feature-level shared type applies.
 
 ### Handler
@@ -119,7 +122,7 @@ Flow: assemble request -> validate -> [map request to domain] -> business logic 
 
 ### Type constants
 
-- Codelist/status constants MUST live in `application/<feature>/type/`.
+- Codelist/status constants MUST live in `application/<feature>/<usecase>/`.
 - Numeric type constants MUST use the primary key from the type table.
 - String code constants MUST live in the same type class. MUST NOT scatter string literals in mappers/handlers/validators.
 - Type class MUST expose bidirectional name/id lookup via maps and lookup helpers as needed. MUST NOT use long if-else or switch chains for fixed codelist mapping.
@@ -301,7 +304,3 @@ mvn test
 mvn package
 mvn verify
 ```
-
-## Security
-
-- Agents MUST NOT read `.env` files.
