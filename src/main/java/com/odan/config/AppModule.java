@@ -60,7 +60,7 @@ public class AppModule extends AbstractModule
     public DataSource provideDataSource(AppConfig config)
     {
         var hikari = new HikariConfig();
-        hikari.setJdbcUrl(config.dbJdbcUrl());
+        hikari.setJdbcUrl(config.dbUrl());
         hikari.setUsername(config.dbUsername());
         hikari.setPassword(config.dbPassword());
         hikari.setMaximumPoolSize(10);

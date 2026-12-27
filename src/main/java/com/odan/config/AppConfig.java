@@ -25,9 +25,9 @@ public interface AppConfig
     @WithDefault("8080")
     int serverHttpPort();
 
-    @WithName("db.jdbc-url")
+    @WithName("db.url")
     @WithDefault("jdbc:postgresql://localhost:5432/demo")
-    String dbJdbcUrl();
+    String dbUrl();
 
     @WithName("db.username")
     @WithDefault("postgres")

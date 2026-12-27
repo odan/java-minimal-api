@@ -38,7 +38,7 @@ curl -H "X-API-Key: $API_KEY" http://localhost:8080/api/users
 
 Swagger UI: `http://localhost:8080/swagger`. OpenAPI JSON: `http://localhost:8080/openapi`.
 
-Copy `.env.example` and export `DB_JDBC_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `API_KEY` before starting. PostgreSQL must already be running.
+Copy `.env.example` and export `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` before starting. PostgreSQL must already be running.
 
 ## Build
 
@@ -75,7 +75,7 @@ mvn spotless:apply
 Priority, highest first:
 
 1. System properties (`-Dserver.http-port=80`)
-2. Environment variables (`SERVER_HTTP_PORT=80`, `DB_JDBC_URL`, `API_KEY`)
+2. Environment variables (`SERVER_HTTP_PORT=80`, `DB_URL`)
 3. `.env`
 4. `microprofile-config-{profile}.properties`
 5. `microprofile-config.properties`

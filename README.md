@@ -26,7 +26,7 @@ cd java-minimal-api
 mvn clean install
 ```
 
-Set `DB_JDBC_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `API_KEY`, then start the API:
+Set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`, then start the API:
 
 ```bash
 mvn exec:java

@@ -36,7 +36,7 @@ public final class HttpTestExtension implements BeforeAllCallback, BeforeEachCal
         postgres = new PostgreSQLContainer<>("postgres:16-alpine");
         postgres.start();
 
-        System.setProperty("db.jdbc-url", postgres.getJdbcUrl());
+        System.setProperty("db.url", postgres.getJdbcUrl());
         System.setProperty("db.username", postgres.getUsername());
         System.setProperty("db.password", postgres.getPassword());
         System.setProperty("api.key", API_KEY);
