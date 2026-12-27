@@ -4,10 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import io.javalin.http.Context;
 import io.javalin.http.ExceptionHandler;
-import io.javalin.validation.ValidationError;
-import io.javalin.validation.ValidationException;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public final class JacksonValidationExceptionHandler
         implements
@@ -18,12 +16,10 @@ public final class JacksonValidationExceptionHandler
     @Override
     public void handle(JsonProcessingException exception, Context context)
     {
-        var errors = Map.<String, List<ValidationError<Object>>>of(
-                fieldPath(exception),
-                List.of(new ValidationError<>(errorMessage(exception))));
+        var errors = new LinkedHashMap<String, List<String>>();
+        errors.put(fieldPath(exception), List.of(errorMessage(exception)));
 
-        new ValidationExceptionHandler()
-                .handle(new ValidationException(errors), context);
+        ValidationProblemDetails.respond(context, "Validation failed", errors);
     }
 
     private static String fieldPath(JsonProcessingException exception)

@@ -6,9 +6,18 @@ import br.com.fluentvalidator.exception.ValidationException;
 public final class InputValidationException extends ValidationException
 {
 
-    public InputValidationException(ValidationResult validationResult)
+    private final String message;
+
+    public InputValidationException(String message, ValidationResult validationResult)
     {
         super(validationResult);
+        this.message = message;
+    }
+
+    @Override
+    public String getMessage()
+    {
+        return message;
     }
 
 }

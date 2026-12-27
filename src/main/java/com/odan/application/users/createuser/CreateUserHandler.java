@@ -47,7 +47,11 @@ public final class CreateUserHandler implements Handler
         var request = ctx.bodyAsClass(CreateUserRequest.class);
         logger.info("Create new user");
 
-        validator.validate(request).isInvalidThrow(InputValidationException.class);
+        var validationResult = validator.validate(request);
+
+        if (!validationResult.isValid()) {
+            throw new InputValidationException("Validation failed", validationResult);
+        }
 
         try {
             var user = new CreateUser();

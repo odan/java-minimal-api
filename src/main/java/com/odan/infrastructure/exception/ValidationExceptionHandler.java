@@ -4,26 +4,24 @@ import io.javalin.http.Context;
 import io.javalin.http.ExceptionHandler;
 import io.javalin.validation.ValidationException;
 import java.util.LinkedHashMap;
-import java.util.stream.Collectors;
+import java.util.List;
 
 public final class ValidationExceptionHandler implements ExceptionHandler<ValidationException>
 {
     public void handle(ValidationException exception, Context context)
     {
-        var errors = exception.getErrors().entrySet().stream()
-                .collect(
-                        Collectors.toMap(
-                                entry -> entry.getKey(),
-                                entry -> entry.getValue().stream()
-                                        .map(error -> error.getMessage())
-                                        .toList(),
-                                (left, right) -> left,
-                                LinkedHashMap::new));
+        handle(exception, context, "Validation failed");
+    }
 
-        var problemDetail = ProblemDetail.of(400, "Bad Request", "Validation failed");
-        problemDetail.errors = errors;
+    public void handle(ValidationException exception, Context context, String detail)
+    {
+        var errors = new LinkedHashMap<String, List<String>>();
 
-        context.status(400).json(problemDetail);
-        context.contentType("application/problem+json");
+        exception.getErrors().forEach(
+                (field, fieldErrors) -> errors.put(
+                        field,
+                        fieldErrors.stream().map(error -> error.getMessage()).toList()));
+
+        ValidationProblemDetails.respond(context, detail, errors);
     }
 }
