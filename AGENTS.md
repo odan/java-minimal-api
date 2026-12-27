@@ -218,9 +218,8 @@ Add a route:
 - 4 spaces, no tabs; 120 char max line width.
 - Type/member braces: next line. Control-flow braces: next line.
 - Imports sorted, unused removed. Files end with newline.
-- MUST add a blank line before a return statement when it follows another statement in the same block.
-- MUST add a blank line before an `if` or `else` block when another statement precedes it in the same block.
-- MUST add a blank line after an `if` or `else` block when another statement follows in the same block.
+- An `if` or `else` block MUST be separated from preceding and following statements by blank lines when those statements exist in the same block.
+- A `return` statement MUST have a blank line before it when another statement precedes it in the same block. A block containing only a `return` MUST have no leading blank line.
 - Logical code groups MUST be separated by newline.
 - Methods SHOULD use early returns to reduce nesting.
 
