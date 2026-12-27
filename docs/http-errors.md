@@ -11,9 +11,8 @@
 - Request field failures and missing request targets MUST use validator field errors instead.
 - `AppRoutes` MUST register exception and status handlers directly through their Javalin
   interfaces. Exception-to-response mapping MUST remain in the infrastructure handlers.
-- Jackson processing failures MUST return 400 validation problems with indexed field
-  paths when available, otherwise `body`. Messages MUST be `Invalid value` for mapping
-  errors and `Invalid JSON` for syntax errors.
+- Jackson processing failures MUST return a 400 `ProblemDetail` with
+  `detail: "Invalid JSON"`.
 - Validation problems MUST include `detail: "Validation failed"` and field errors.
 - Field rules MUST throw `InputValidationException`. `InputValidationExceptionHandler`
   MUST map `br.com.fluentvalidator.context.ValidationResult` errors onto a Javalin

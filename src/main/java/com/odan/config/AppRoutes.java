@@ -1,6 +1,6 @@
 package com.odan.config;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.JacksonException;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
 import com.odan.application.health.HealthHandler;
@@ -14,7 +14,7 @@ import com.odan.infrastructure.exception.HttpResponseExceptionHandler;
 import com.odan.infrastructure.exception.InputValidationException;
 import com.odan.infrastructure.exception.InputValidationExceptionHandler;
 import com.odan.infrastructure.exception.InternalServerErrorHandler;
-import com.odan.infrastructure.exception.JacksonValidationExceptionHandler;
+import com.odan.infrastructure.exception.JacksonExceptionHandler;
 import com.odan.infrastructure.exception.NotFoundErrorHandler;
 import com.odan.infrastructure.exception.NotFoundException;
 import com.odan.infrastructure.exception.NotFoundExceptionHandler;
@@ -63,7 +63,7 @@ public final class AppRoutes
         routes.patch("/api/users/{id}", of(UpdateUserHandler.class));
         routes.delete("/api/users/{id}", of(DeleteUserHandler.class));
 
-        routes.exception(JsonProcessingException.class, new JacksonValidationExceptionHandler());
+        routes.exception(JacksonException.class, new JacksonExceptionHandler());
         routes.exception(ValidationException.class, new ValidationExceptionHandler());
         routes.exception(InputValidationException.class, new InputValidationExceptionHandler());
         routes.exception(NotFoundException.class, new NotFoundExceptionHandler());
