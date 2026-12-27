@@ -172,8 +172,8 @@ Add a route:
 
 ### Handler flow
 
-- Validators MUST be injected, non-static, and called only by handlers. They MUST extend `br.com.fluentvalidator.AbstractValidator`. Handlers MUST call `validator.validate(...).isInvalidThrow(InputValidationException.class)`.
-- `InputValidationException` MUST extend `br.com.fluentvalidator.exception.ValidationException` and MUST expose a public `(ValidationResult)` constructor. `InputValidationExceptionHandler` MUST map those field errors to the same 400 problem body as Javalin `ValidationException`.
+- Validators MUST be injected, non-static, and called only by handlers. They MUST extend `br.com.fluentvalidator.AbstractValidator`. Handlers MUST call `validator.validate(...)` once, check `ValidationResult.isValid()`, and throw `InputValidationException(message, validationResult)` when invalid.
+- `InputValidationException` MUST extend `br.com.fluentvalidator.exception.ValidationException` and MUST expose a public `(String, ValidationResult)` constructor. `InputValidationExceptionHandler` MUST include the exception message as `ProblemDetail.detail` and map validation errors to `ProblemDetail.errors`.
 - Handlers MAY use Javalin typed path/query conversion with `.required().get()` for presence and type validation. `.get()` MUST evaluate validation and throw Javalin `ValidationException` on failure.
 - A validator and Request DTO MAY be omitted for bodyless requests when typed parameter conversion covers all input rules and missing targets return 404. Additional field/business rules MUST use a validator.
 - When using a validator, handlers MUST copy path/query fields onto the validation target and validate the complete request. Path ids MUST NOT be added to the JSON request DTO. Numeric fields SHOULD use typed conversion. Unknown query keys MAY be ignored.
