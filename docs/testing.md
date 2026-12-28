@@ -26,7 +26,7 @@ Do not call `LocalDate.now()` or `Clock.systemUTC()` in application code. Those 
 
 ## Change the time per test
 
-Call `TestClock.set` in the test, before the request. The value is an ISO-8601 instant in UTC.
+Call `TestClock.set` before the request with an ISO-8601 UTC string or a `java.time.Instant`.
 
 ```java
 @Test
@@ -62,9 +62,7 @@ void shouldAcceptBirthDateWhenClockMovesForward()
 }
 ```
 
-`TestClock.set(Instant)` does the same thing if you already have an `Instant`.
-
-`HttpTestExtension` calls `TestClock.reset()` before and after each test. Reset puts the clock back to `2023-12-31T00:00:00Z`. A test that does not call `set` still sees that default. A test that changes the clock does not leak that instant into the next test.
+`HttpTestExtension` resets the clock to `Instant.EPOCH` before and after each test. All zones share the same instant, so tests that change the clock must run sequentially.
 
 Set the clock in the test method, or in `@BeforeEach` after the extension has reset it. Do not set it in `@BeforeAll`. The extension resets again before every test.
 

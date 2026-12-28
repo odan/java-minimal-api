@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.hasSize;
 
 import com.odan.testing.ApiClient;
 import com.odan.testing.HttpTestExtension;
+import com.odan.testing.TestClock;
 import com.odan.testing.TestDatabase;
 import io.restassured.http.ContentType;
 import java.util.Map;
@@ -19,9 +20,10 @@ class FindUsersHttpTest
 {
 
     @BeforeEach
-    void clear()
+    void setUp()
     {
         TestDatabase.clearUsers();
+        TestClock.set("2023-12-31T00:00:00Z");
     }
 
     @Test

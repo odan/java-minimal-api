@@ -38,9 +38,10 @@ class CreateUserHttpTest
             "1982-03-28");
 
     @BeforeEach
-    void clear()
+    void setUp()
     {
         TestDatabase.clearUsers();
+        TestClock.set("2023-12-31T00:00:00Z");
     }
 
     @Test
@@ -109,7 +110,6 @@ class CreateUserHttpTest
     @Test
     void shouldRejectUnderageDateOfBirth()
     {
-        TestClock.set("2023-12-31T00:00:00Z");
 
         ApiClient.api()
                 .contentType(ContentType.JSON)

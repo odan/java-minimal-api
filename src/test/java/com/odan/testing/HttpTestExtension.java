@@ -53,7 +53,7 @@ public final class HttpTestExtension implements BeforeAllCallback, BeforeEachCal
 
         var testModule = Modules.override(new AppModule()).with(binder -> {
             binder.bind(AppConfig.class).toInstance(config);
-            binder.bind(Clock.class).toInstance(TestClock.clock());
+            binder.bind(Clock.class).toInstance(new TestClock());
         });
 
         var injector = Guice.createInjector(testModule);

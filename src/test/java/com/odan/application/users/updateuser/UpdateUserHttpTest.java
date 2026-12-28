@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.odan.testing.ApiClient;
 import com.odan.testing.HttpTestExtension;
+import com.odan.testing.TestClock;
 import com.odan.testing.TestDatabase;
 import io.restassured.http.ContentType;
 import java.time.LocalDate;
@@ -19,9 +20,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 final class UpdateUserHttpTest
 {
     @BeforeEach
-    void clear()
+    void setUp()
     {
         TestDatabase.clearUsers();
+        TestClock.set("2023-12-31T00:00:00Z");
     }
 
     @Test
