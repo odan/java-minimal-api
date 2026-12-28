@@ -2,7 +2,7 @@
 
 - Use-case behavior MUST be tested through HTTP endpoints using REST Assured and `HttpTestExtension`. Agents MUST NOT add standalone unit tests for use-case repositories, validators, or mappers, or mock jOOQ/SQL execution. Infrastructure unit tests and shared HTTP test helpers MAY be used.
 
-HTTP tests use REST Assured against the real app. `HttpTestExtension` starts PostgreSQL in Testcontainers, points the app at that database, and listens on a random port. The server starts once per JVM. Later test classes reuse it.
+HTTP tests use REST Assured against the real app. `HttpTestExtension` starts PostgreSQL in Testcontainers, points the app at that database, and listens on a random port. The extension builds AppConfig from inline test values and mapping defaults. It binds the configuration and clock through Guice without changing JVM system properties. The server starts once per JVM. Later test classes reuse it.
 
 ```java
 @ExtendWith(HttpTestExtension.class)

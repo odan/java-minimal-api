@@ -5,17 +5,19 @@ import static org.awaitility.Awaitility.await;
 import com.google.inject.Guice;
 import com.google.inject.util.Modules;
 import com.odan.Main;
+import com.odan.config.AppConfig;
 import com.odan.config.AppModule;
-import com.odan.config.TestModule;
 import io.javalin.Javalin;
 import io.restassured.RestAssured;
+import io.smallrye.config.SmallRyeConfigBuilder;
+import java.time.Clock;
 import java.time.Duration;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 public final class HttpTestExtension implements BeforeAllCallback, BeforeEachCallback, AfterEachCallback
 {
@@ -24,7 +26,7 @@ public final class HttpTestExtension implements BeforeAllCallback, BeforeEachCal
 
     private static boolean started = false;
 
-    private static PostgreSQLContainer<?> postgres;
+    private static PostgreSQLContainer postgres;
 
     @Override
     public void beforeAll(ExtensionContext context)
@@ -32,16 +34,29 @@ public final class HttpTestExtension implements BeforeAllCallback, BeforeEachCal
         if (started) {
             return;
         }
+        started = true;
 
-        postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+        postgres = new PostgreSQLContainer("postgres:16-alpine");
         postgres.start();
 
-        System.setProperty("db.url", postgres.getJdbcUrl());
-        System.setProperty("db.username", postgres.getUsername());
-        System.setProperty("db.password", postgres.getPassword());
-        System.setProperty("api.key", API_KEY);
+        var config = new SmallRyeConfigBuilder()
+                .withMapping(AppConfig.class)
+                .withDefaultValue("smallrye.config.profile", "test")
+                .withDefaultValue("app.name", "Minimal API (Test)")
+                .withDefaultValue("server.http-port", "0")
+                .withDefaultValue("db.url", postgres.getJdbcUrl())
+                .withDefaultValue("db.username", postgres.getUsername())
+                .withDefaultValue("db.password", postgres.getPassword())
+                .withDefaultValue("api.key", API_KEY)
+                .build()
+                .getConfigMapping(AppConfig.class);
 
-        var injector = Guice.createInjector(Modules.override(new AppModule()).with(new TestModule()));
+        var testModule = Modules.override(new AppModule()).with(binder -> {
+            binder.bind(AppConfig.class).toInstance(config);
+            binder.bind(Clock.class).toInstance(TestClock.clock());
+        });
+
+        var injector = Guice.createInjector(testModule);
         TestDatabase.bind(injector.getInstance(DataSource.class));
 
         var app = injector.getInstance(Main.class);
@@ -55,8 +70,6 @@ public final class HttpTestExtension implements BeforeAllCallback, BeforeEachCal
 
         RestAssured.baseURI = "http://localhost";
         RestAssured.port = javalin.port();
-
-        started = true;
     }
 
     @Override
