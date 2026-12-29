@@ -17,7 +17,7 @@ public final class UpdateUserRepository
         this.database = database;
     }
 
-    public boolean existsById(long id)
+    public boolean existsUserId(long id)
     {
         var users = Tables.Users;
 

@@ -2,6 +2,7 @@ package com.odan.application.users.updateuser;
 
 import com.google.inject.Inject;
 import com.odan.infrastructure.exception.InputValidationException;
+import com.odan.infrastructure.exception.NotFoundException;
 import com.odan.infrastructure.exception.ProblemDetail;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
@@ -34,7 +35,8 @@ public final class UpdateUserHandler implements Handler
     @OpenApi(path = "/api/users/{id}", methods = HttpMethod.PATCH, security = @OpenApiSecurity(name = "ApiKey"), pathParams = @OpenApiParam(name = "id", type = Long.class, required = true), requestBody = @OpenApiRequestBody(content = @OpenApiContent(from = UpdateUserRequest.class)), responses = {
             @OpenApiResponse(status = "204"),
             @OpenApiResponse(status = "400", content = @OpenApiContent(from = ProblemDetail.class)),
-            @OpenApiResponse(status = "401")
+            @OpenApiResponse(status = "401"),
+            @OpenApiResponse(status = "404", content = @OpenApiContent(from = ProblemDetail.class))
     })
     public void handle(Context ctx)
     {
@@ -52,6 +54,10 @@ public final class UpdateUserHandler implements Handler
         }
 
         try {
+            if (!repository.existsUserId(id)) {
+                throw new NotFoundException("User not found");
+            }
+
             repository.updateUser(id, request);
             logger.info("User updated. User-ID: {}", id);
             ctx.status(204);
