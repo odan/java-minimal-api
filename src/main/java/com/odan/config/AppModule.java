@@ -3,7 +3,6 @@ package com.odan.config;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.inject.AbstractModule;
-import com.google.inject.Injector;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.odan.infrastructure.persistence.TransactionRunner;
@@ -64,10 +63,8 @@ public class AppModule extends AbstractModule
         hikari.setUsername(config.dbUsername());
         hikari.setPassword(config.dbPassword());
         hikari.setMaximumPoolSize(10);
-        var dataSource = new HikariDataSource(hikari);
-        Runtime.getRuntime().addShutdownHook(new Thread(dataSource::close));
 
-        return dataSource;
+        return new HikariDataSource(hikari);
     }
 
     @Provides
@@ -86,7 +83,7 @@ public class AppModule extends AbstractModule
 
     @Provides
     @Singleton
-    public Javalin provideJavalin(Injector injector, AppRoutes routes)
+    public Javalin provideJavalin(AppRoutes routes, DataSource dataSource)
     {
         var javalin = Javalin.create(config -> {
             config.registerPlugin(
@@ -104,7 +101,14 @@ public class AppModule extends AbstractModule
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             LoggerFactory.getLogger(AppModule.class).info("Server shutting down");
-            javalin.stop();
+
+            try {
+                javalin.stop();
+            } finally {
+                if (dataSource instanceof HikariDataSource pool) {
+                    pool.close();
+                }
+            }
         }));
 
         return javalin;

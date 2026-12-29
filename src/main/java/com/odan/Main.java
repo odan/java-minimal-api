@@ -28,7 +28,9 @@ public class Main
 
         logger.info("Environment: {}", config.profile());
         logger.info("Version: {}", config.appVersion());
+
+        var javalin = injector.getInstance(Javalin.class);
         injector.getInstance(DatabaseMigrator.class).migrate();
-        injector.getInstance(Javalin.class).start(config.serverHttpPort());
+        javalin.start(config.serverHttpPort());
     }
 }
