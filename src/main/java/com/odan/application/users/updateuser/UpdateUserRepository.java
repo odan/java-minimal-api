@@ -1,7 +1,8 @@
 package com.odan.application.users.updateuser;
 
 import com.google.inject.Inject;
-import com.odan.infrastructure.table.UsersTable;
+import com.odan.infrastructure.exception.NotFoundException;
+import com.odan.infrastructure.table.Tables;
 import java.util.LinkedHashMap;
 import org.jooq.DSLContext;
 import org.jooq.Field;
@@ -16,9 +17,16 @@ public final class UpdateUserRepository
         this.database = database;
     }
 
+    public boolean existsById(long id)
+    {
+        var users = Tables.Users;
+
+        return database.fetchExists(database.selectOne().from(users).where(users.id.eq(id)));
+    }
+
     public void updateUser(long id, UpdateUserRequest request)
     {
-        var users = new UsersTable();
+        var users = Tables.Users;
         var updates = new LinkedHashMap<Field<?>, Object>();
 
         if (request.firstName != null) {
@@ -37,6 +45,8 @@ public final class UpdateUserRepository
             return;
         }
 
-        database.update(users).set(updates).where(users.id.eq(id)).execute();
+        if (database.update(users).set(updates).where(users.id.eq(id)).execute() == 0) {
+            throw new NotFoundException("User not found");
+        }
     }
 }

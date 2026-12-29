@@ -1,7 +1,7 @@
 package com.odan.application.users.createuser;
 
 import com.google.inject.Inject;
-import com.odan.infrastructure.table.UsersTable;
+import com.odan.infrastructure.table.Tables;
 import org.jooq.DSLContext;
 
 public final class CreateUserRepository
@@ -17,18 +17,14 @@ public final class CreateUserRepository
 
     public boolean existsUsername(String username)
     {
-        if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("username");
-        }
-
-        var users = new UsersTable();
+        var users = Tables.Users;
 
         return dsl.fetchExists(dsl.selectOne().from(users).where(users.username.eq(username)));
     }
 
     public long insertUser(CreateUser user)
     {
-        var users = new UsersTable();
+        var users = Tables.Users;
 
         var id = dsl.insertInto(users)
                 .set(users.username, user.username)

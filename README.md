@@ -36,8 +36,4 @@ Default URL: http://localhost:8080. Swagger UI: http://localhost:8080/swagger.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md)
-- [Development and configuration](docs/development.md)
-- [Input validation](docs/input-validation.md)
-- [Database transactions](docs/database-transactions.md)
-- [Testing](docs/testing.md)
+See [docs/](docs/).

@@ -34,10 +34,13 @@ public final class CreateUserValidator extends AbstractValidator<CreateUserReque
                 .must(not(stringEmptyOrNull()))
                 .withMessage(REQUIRED)
                 .critical()
+                .must(username -> !username.contains(" "))
+                .withMessage("Username must not contain spaces.")
+                .critical()
                 .must(stringSizeBetween(3, 45))
                 .withMessage("Username must be between 3 and 45 characters.")
                 .critical()
-                .must(username -> !repository.existsUsername(username.strip()))
+                .must(username -> !repository.existsUsername(username))
                 .withMessage("Username already taken")
                 .critical();
 

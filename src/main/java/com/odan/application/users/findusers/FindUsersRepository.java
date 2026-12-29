@@ -1,7 +1,7 @@
 package com.odan.application.users.findusers;
 
 import com.google.inject.Inject;
-import com.odan.infrastructure.table.UsersTable;
+import com.odan.infrastructure.table.Tables;
 import java.util.List;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -20,7 +20,7 @@ public final class FindUsersRepository
 
     public List<FindUsersRow> findUsers(FindUsersQuery query)
     {
-        var users = new UsersTable();
+        var users = Tables.Users;
 
         Condition condition = DSL.noCondition();
 

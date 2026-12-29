@@ -41,9 +41,10 @@ public final class AppRoutes
 
     public void register(JavalinConfig config)
     {
-        config.requestLogger.http(
-                (ctx, executionTimeMs) -> injector.getInstance(HttpRequestLogging.class)
-                        .handle(ctx, executionTimeMs));
+        var requestLogging = injector.getInstance(HttpRequestLogging.class);
+        var authenticator = injector.getInstance(ApiKeyAuthenticator.class);
+
+        config.requestLogger.http(requestLogging::handle);
 
         var routes = config.routes;
 
@@ -51,7 +52,7 @@ public final class AppRoutes
             var path = ctx.path();
 
             if ("/api".equals(path) || path.startsWith("/api/")) {
-                injector.getInstance(ApiKeyAuthenticator.class).authenticate(ctx);
+                authenticator.authenticate(ctx);
             }
         });
 

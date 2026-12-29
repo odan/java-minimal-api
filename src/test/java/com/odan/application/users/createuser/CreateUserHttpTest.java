@@ -93,6 +93,32 @@ class CreateUserHttpTest
     }
 
     @Test
+    void shouldRejectUsernameWithSpaces()
+    {
+        ApiClient.api()
+                .contentType(ContentType.JSON)
+                .body(
+                        Map.of(
+                                "username",
+                                " john doe ",
+                                "email",
+                                "john@example.com",
+                                "password",
+                                "securePassword123",
+                                "firstName",
+                                "John",
+                                "lastName",
+                                "Doe",
+                                "dateOfBirth",
+                                "1982-03-28"))
+                .when()
+                .post("/api/users")
+                .then()
+                .statusCode(400)
+                .body("errors.username", hasItem("Username must not contain spaces."));
+    }
+
+    @Test
     void shouldRejectDuplicateUsername()
     {
         ApiClient.api().contentType(ContentType.JSON).body(VALID_USER).when().post("/api/users").then().statusCode(201);

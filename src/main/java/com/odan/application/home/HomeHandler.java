@@ -8,13 +8,9 @@ import io.javalin.openapi.HttpMethod;
 import io.javalin.openapi.OpenApi;
 import io.javalin.openapi.OpenApiContent;
 import io.javalin.openapi.OpenApiResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public final class HomeHandler implements Handler
 {
-
-    private static final Logger logger = LoggerFactory.getLogger(HomeHandler.class);
 
     private final AppConfig config;
 
@@ -29,7 +25,6 @@ public final class HomeHandler implements Handler
     })
     public void handle(Context ctx)
     {
-        logger.info("Home action");
         var response = new HomeResponse();
         response.name = config.appName();
         response.version = config.appVersion();

@@ -143,7 +143,7 @@ Pass the callback's `transaction` to every participating repository method and u
 ```java
 public void updateEmail(DSLContext transaction, int userId, String email)
 {
-    var users = new UsersTable();
+    var users = Tables.Users;
     transaction.update(users)
         .set(users.email, email)
         .where(users.id.eq(userId))

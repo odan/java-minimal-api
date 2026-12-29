@@ -2,8 +2,7 @@ package com.odan.infrastructure.validation;
 
 import java.time.Clock;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.Period;
 
 public final class DatePredicate
 {
@@ -14,15 +13,9 @@ public final class DatePredicate
 
     public static int age(LocalDate birthDate, Clock clock)
     {
-        var today = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
-        var birth = birthDate.atStartOfDay();
-        var years = today.getYear() - birth.getYear();
+        var today = LocalDate.ofInstant(clock.instant(), clock.getZone());
 
-        if (birth.plusYears(years).isAfter(today)) {
-            years--;
-        }
-
-        return years;
+        return Period.between(birthDate, today).getYears();
     }
 
 }

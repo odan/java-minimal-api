@@ -255,7 +255,7 @@ Add a route:
 - Table classes live in `infrastructure/table/`.
 - jOOQ table classes MUST use `Table` suffix and match the DB table name (e.g. `UserStatusTypesTable` for `note_status_types`).
 - Repositories that own a table SHOULD use the same domain name (e.g. `UserStatusTypeRepository`).
-- Repositories MUST use `DSLContext` and `infrastructure.tables`.
+- Repositories MUST use Tables classes for tables (for example `Tables.Users`).
 - MUST use parameterized jOOQ queries (no string-concat SQL with untrusted input).
 - `DSLContext` locals/fields/params MUST be named `database` (or `transaction` when it is the transactional context from `TransactionRunner`).
 

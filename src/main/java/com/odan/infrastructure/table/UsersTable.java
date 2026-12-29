@@ -31,7 +31,7 @@ public final class UsersTable extends TableImpl<Record>
 
     public final TableField<Record, OffsetDateTime> createdAt;
 
-    public UsersTable()
+    UsersTable()
     {
         this(DSL.name("users"), null);
     }

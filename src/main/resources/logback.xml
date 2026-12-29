@@ -46,6 +46,7 @@
         <appender-ref ref="HTTP_FILE" />
     </logger>
 
+    <logger name="org.jooq" level="INFO" />
     <logger name="org.jooq.Constants" level="OFF" />
     <logger name="org.jooq.impl.DefaultExecuteContext.logVersionSupport" level="OFF" />
 

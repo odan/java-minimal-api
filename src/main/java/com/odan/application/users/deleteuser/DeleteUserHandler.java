@@ -39,15 +39,8 @@ public final class DeleteUserHandler implements Handler
                 .get();
 
         logger.info("Delete user {}", id);
-
-        try {
-            repository.deleteUser(id);
-            logger.info("User deleted. User-ID: {}", id);
-
-            ctx.status(204);
-        } catch (RuntimeException exception) {
-            logger.error("Failed to delete user", exception);
-            throw exception;
-        }
+        repository.deleteUser(id);
+        logger.info("User deleted. User-ID: {}", id);
+        ctx.status(204);
     }
 }

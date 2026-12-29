@@ -2,7 +2,7 @@ package com.odan.application.users.getuser;
 
 import com.google.inject.Inject;
 import com.odan.infrastructure.exception.NotFoundException;
-import com.odan.infrastructure.table.UsersTable;
+import com.odan.infrastructure.table.Tables;
 import org.jooq.DSLContext;
 
 public final class GetUserRepository
@@ -18,7 +18,7 @@ public final class GetUserRepository
 
     public GetUserByIdRow getUserById(long id)
     {
-        var users = new UsersTable();
+        var users = Tables.Users;
         var record = dsl.select(users.id, users.username).from(users).where(users.id.eq(id)).fetchOne();
 
         if (record == null) {

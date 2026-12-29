@@ -63,11 +63,24 @@ final class UpdateUserHttpTest
     }
 
     @Test
-    void shouldReturnNoContentWhenMissing()
+    void shouldReturnNotFoundWhenMissing()
     {
         ApiClient.api().contentType(ContentType.JSON).body(Map.of("firstName", "Ghost"))
                 .when().patch("/api/users/99")
-                .then().statusCode(204);
+                .then().statusCode(404)
+                .body("type", equalTo("about:blank"))
+                .body("title", equalTo("Not Found"))
+                .body("status", equalTo(404))
+                .body("detail", equalTo("User not found"));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenEmptyPatchTargetsMissingUser()
+    {
+        ApiClient.api().contentType(ContentType.JSON).body(Map.of())
+                .when().patch("/api/users/99")
+                .then().statusCode(404)
+                .body("detail", equalTo("User not found"));
     }
 
     @Test
