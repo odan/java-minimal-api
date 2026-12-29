@@ -99,6 +99,13 @@ public class AppModule extends AbstractModule
             routes.register(config);
         });
 
+        stopOnShutdown(javalin, dataSource);
+
+        return javalin;
+    }
+
+    private static void stopOnShutdown(Javalin javalin, DataSource dataSource)
+    {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             LoggerFactory.getLogger(AppModule.class).info("Server shutting down");
 
@@ -110,7 +117,5 @@ public class AppModule extends AbstractModule
                 }
             }
         }));
-
-        return javalin;
     }
 }
